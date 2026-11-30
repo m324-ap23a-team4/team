@@ -296,8 +296,9 @@ Jedes Teammitglied kann sein Ticket direkt hier entnehmen. Alle Akzeptanzkriteri
 ---
 
 ### Ticket #11: GitHub Actions CI-Pipelines (ms1 & ms2)
+- **GitHub-Issue:** [team#10](https://github.com/m324-ap23a-team4/team/issues/10)
 - **Repository:** [`m324-ap23a-team4/ms1`](https://github.com/m324-ap23a-team4/ms1) & [`m324-ap23a-team4/ms2`](https://github.com/m324-ap23a-team4/ms2)
-- **Zuständig (Assignee):** Cedric Fischer (@cedi254) & Loris Imbrogno (@Lorisimbrogno)
+- **Zuständig (Assignee):** Marvin Kropf (@MarvinKropf2)
 - **Status im Board:** `In Progress`
 - **Labels:** `ci`, `ops`, `automation`, `p3`
 - **Priorität:** Mittel / Kontinuierlich
@@ -313,10 +314,21 @@ Jedes Teammitglied kann sein Ticket direkt hier entnehmen. Alle Akzeptanzkriteri
 6. `Run Unit Tests`: `npm test` (Unit Tests ausführen).
 
 #### Akzeptanzkriterien:
-- [ ] Pipeline triggert auf `push` und `pull_request` bei Änderungen im jeweiligen Ordner (`ms1/**` bzw. `ms2/**`).
-- [ ] Pipeline bricht bei einem fehlerhaften Test sofort ab (Status rot, PR Merge blockiert).
-- [ ] Ausführungszeit unter 2 Minuten.
-- [ ] Branch `ci/setup-real-pipelines` -> PR gemergt.
+- [x] `verify` läuft bei Pull Requests und bei Pushes auf `main`. Die Workflows liegen in den separaten Service-Repositories und sind zusätzlich manuell startbar.
+- [x] Ein fehlerhafter Unit-Test setzt den Check `verify` auf rot.
+- [x] Beide erfolgreichen `verify`-Jobs dauerten unter 2 Minuten.
+- [ ] Ein roter Check blockiert den Merge. Dafür müssen die Repo-Admins `verify` in beiden Repositories als Pflichtcheck für `main` aktivieren.
+- [ ] Beide CI-PRs nach dem Review mergen.
+
+#### CI-Nachweise vom 30.11.2026
+
+| Repository | Pull Request | GitHub-Actions-Job | Jobdauer |
+|---|---|---|---:|
+| `ms1` | [PR #5](https://github.com/m324-ap23a-team4/ms1/pull/5) | [Grüner Lauf nach Entfernen des Testfehlers](https://github.com/m324-ap23a-team4/ms1/actions/runs/46386299930/job/141737383937) | 17 s |
+| `ms2` | [PR #3](https://github.com/m324-ap23a-team4/ms2/pull/3) | [Grüner Lauf](https://github.com/m324-ap23a-team4/ms2/actions/runs/46380188639/job/141717164726) | 17 s |
+| `ms1` | [PR #5](https://github.com/m324-ap23a-team4/ms1/pull/5) | [Roter Lauf mit absichtlich fehlschlagendem Unit-Test](https://github.com/m324-ap23a-team4/ms1/actions/runs/46380283354/job/141717470175) | 14 s |
+
+Im roten Lauf waren Installation, Lint und Build erfolgreich. Der Schritt `Run Unit Tests` schlug wie vorgesehen fehl. Commit [`b13773d`](https://github.com/m324-ap23a-team4/ms1/commit/b13773d902e90e4e46ae5ca3ed2d2d4568763ad8) entfernte den absichtlich fehlschlagenden Test vor dem grünen Lauf.
 
 ---
 
