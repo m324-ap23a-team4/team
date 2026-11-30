@@ -73,4 +73,5 @@ Unsere Microservices-Architektur ist in 4 Repositories innerhalb der Organisatio
 
 ## Lernjournale
 
-[Karol](https://docs.google.com/document/d/1_owMQmMIrX4RhBA5M3QNQW-C-NLTLK_7UbVGPZ5gwug/edit?usp=sharing)
+- [Karol](https://docs.google.com/document/d/1_owMQmMIrX4RhBA5M3QNQW-C-NLTLK_7UbVGPZ5gwug/edit?usp=sharing)
+- [Loris](https://docs.google.com/document/d/10ZK9mAGIrWOsBbU2HNd0HxXusUscjWqy03sGh0eQG0c/edit?usp=sharing)
