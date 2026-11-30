@@ -18,43 +18,16 @@ Ziel ist es:
 
 ---
 
-## 2. Meeting-Rhythmus & Struktur (2 Meetings pro Blocktag)
+## 2. Meeting-Rhythmus (ein Morgenmeeting pro Blocktag)
 
-An jedem Unterrichtstag (4 Lektionen) führen wir genau **zwei kurze, zeitlich strikt begrenzte Meetings (Timeboxes)** durch:
+Das Team trifft sich zu Beginn jedes Unterrichtsblocks von 08:00 bis spätestens 08:15. Das Morgenmeeting umfasst den Rückblick auf den letzten Block, das Review und die Aufgabenverteilung für den aktuellen Block.
 
-```text
-┌────────────────────────────────────────────────────────────────────────┐
-│                        BLOCKTAG (4 LEKTIONEN)                          │
-├───────────────────┬────────────────────────────────┬───────────────────┤
-│ 08:00 - 08:15     │ 08:15 - 11:15                  │ 11:15 - 11:30     │
-│ Morning Check-In  │ Fokuszeit: Arbeitsphase        │ Wrap-Up & Retro   │
-│ (Planung/Standup) │ (Dev, Ops, Tests, Reviews)     │ (Review & Learn)  │
-└───────────────────┴────────────────────────────────┴───────────────────┘
-```
+1. **Review und Rückblick:** Status der Tickets und offenen PRs prüfen. Kurz besprechen, was gut lief, wo es stockte und welche Verbesserung das Team umsetzt.
+2. **Reihum:** Jedes Mitglied nennt seine erledigten Aufgaben, sein Ziel für den aktuellen Block und allfällige Blocker.
+3. **Planung:** Aufgaben aus `Ready` zuweisen, Zuständigkeiten und nächste Schritte festhalten und offene Schnittstellen zwischen Dev und Ops klären.
+4. **Protokoll:** Beschlüsse, Blocker und nächste Schritte in `docs/meetings/` ablegen.
 
-### A. Morning Check-In & Task-Planung (10–15 Minuten)
-- **Wann:** Zu Beginn des Unterrichtsblocks (z.B. 08:00 – 08:15).
-- **Ziel:** Arbeitsplan des Tages synchronisieren, Tasks aus dem Backlog ziehen, Blocker frühzeitig erkennen.
-- **Ablauf (Reihum-Prinzip):**
-  1. *Board-Check:* Der Moderator öffnet das [GitHub Project Board](https://github.com/orgs/m324-ap23a-team4/projects/1).
-  2. *Reihum-Abfrage:* Jedes Mitglied beantwortet kurz genau 3 Fragen:
-     - **Was habe ich seit dem letzten Mal erledigt?**
-     - **Was nehme ich mir heute konkret vor?** (Zuweisung einer Karte aus `Ready` nach `In Progress`).
-     - **Wo stecke ich fest oder brauche Unterstützung?** (Identifikation von Blockern).
-  3. *Schnittstellen-Check Dev ↔ Ops:* Benötigt Dev eine Anpassung der Docker-Umgebung? Benötigt Ops neue Endpunkte oder Umgebungsvariablen?
-  4. *Abschluss:* Aufgaben sind zugewiesen, alle starten fokussiert in die Arbeitsphase.
-
-### B. Wrap-Up & Mini-Retrospektive (10–15 Minuten)
-- **Wann:** Kurz vor Lektionsende (z.B. 11:15 – 11:30).
-- **Ziel:** Tagesergebnisse reviewen, Board auf den aktuellen Stand bringen, Erkenntnisse festhalten.
-- **Ablauf:**
-  1. *Review der Karten:* Welche Tasks wurden fertiggestellt? (`In Review` / `Done`). Wurden PRs gemergt?
-  2. *Offene Punkte:* Was bleibt bis nächste Woche in Arbeit?
-  3. *Mini-Retrospektive (5 Minuten):*
-     - **Was lief heute besonders gut?**
-     - **Wo gab es Reibungsverluste oder Probleme?**
-     - **Was ändern / verbessern wir nächste Woche?** (1 konkrete Massnahme).
-  4. *Protokoll-Check:* Der Protokollführer speichert die Notizen kurz ab.
+Das 15-Minuten-Wrap-Up-Meeting um 11:15 entfällt. Während der Arbeitsphase hält das Team das Board aktuell und teilt Feedback laufend schriftlich.
 
 ---
 
@@ -73,7 +46,7 @@ Um maximale Effizienz, klare Verantwortlichkeiten und tiefes Fachwissen aufzubau
 ### Feste Lead-Verantwortung
 - **Loris Imbrogno (Ops Lead)** und **Karol Jakub (Dev Lead)** bilden durchgehend die technische Leitung des Teams.
 - Sie stimmen sich vor jedem Check-In kurz bilateral über Schnittstellen (Ports, Umgebungsvariablen, Endpunkte) ab, sodass beide Teams ohne Reibungsverluste Hand in Hand arbeiten.
-- *Organisatorische Rotation:* Um das Abwechslungskriterium zu erfüllen, können Moderation und Protokollführung bei Bedarf zwischen den Mitgliedern rotieren.
+- *Organisatorische Rotation:* Um das Abwechslungskriterium zu erfüllen, können Moderation, Protokollführung und Timekeeping zwischen den Mitgliedern rotieren.
 
 ---
 
@@ -121,7 +94,7 @@ Damit kein Teammitglied auf Arbeit warten muss:
 ## 6. Onboarding & Vertretung (Einführung neuer/abwesender Mitglieder)
 
 Sollte ein Teammitglied krank oder abwesend gewesen sein:
-1. **Schritt 1:** Das Protokoll des letzten Wrap-Ups im Verzeichnis `docs/meeting-logs/` lesen.
+1. **Schritt 1:** Das letzte Protokoll im Verzeichnis `docs/meetings/` lesen.
 2. **Schritt 2:** Das [GitHub Project Board](https://github.com/orgs/m324-ap23a-team4/projects/1) öffnen und die Spalte `Ready` bzw. die zugewiesenen Aufgaben prüfen.
 3. **Schritt 3:** Im 5-Minuten-Briefing vor dem Morning Check-In mit dem Moderator (Loris) kurz eventuelle Fragen klären.
 
@@ -129,36 +102,4 @@ Sollte ein Teammitglied krank oder abwesend gewesen sein:
 
 ## 7. Vorlagen für Meeting-Protokolle
 
-Um den Protokollaufwand für Cedric minimal zu halten, verwenden wir standardisierte Vorlagen:
-
-### Vorlage: Morning Check-In (Standup)
-```markdown
-### Morning Check-In – Datum: [TT.MM.JJJJ]
-- **Anwesend:** [Namen]
-- **Timebox:** 10 Minuten (Start: 08:00, Ende: 08:10)
-
-#### Reihum-Status:
-- **Loris:** Gestern: [ ] | Heute geplant: [ ] | Blocker: [keine / ...]
-- **Cedric:** Gestern: [ ] | Heute geplant: [ ] | Blocker: [keine / ...]
-- **Karol:** Gestern: [ ] | Heute geplant: [ ] | Blocker: [keine / ...]
-- **Andrin:** Gestern: [ ] | Heute geplant: [ ] | Blocker: [keine / ...]
-- **Marvin:** Gestern: [ ] | Heute geplant: [ ] | Blocker: [keine / ...]
-
-#### Besprochene Schnittstellen / Blocker:
-- [z.B. Dev benötigt Port-Freigabe für ms2]
-```
-
-### Vorlage: Wrap-Up & Retrospektive
-```markdown
-### Wrap-Up & Mini-Retro – Datum: [TT.MM.JJJJ]
-- **Timebox:** 15 Minuten (Start: 11:15, Ende: 11:30)
-
-#### Erreichte Ergebnisse:
-- [x] Task #12: Endpunkt /api/ortschaften implementiert (PR #4 gemergt)
-- [ ] Task #14: Dockerfile optimiert (in Review)
-
-#### Mini-Retrospektive:
-- **Was lief gut?** [z.B. Schnelle Code-Reviews, gute Absprache]
-- **Was war schwierig?** [z.B. Git-Konflikt bei README]
-- **Konkrete Massnahme für nächste Woche:** [z.B. PRs vor der Pause mergen]
-```
+Für das Morgenmeeting verwendet das Team die [Meeting-Vorlage](./meeting-vorlage.md). Sie enthält Felder für Review, Reihum-Status, Rückblick und Aufgabenverteilung.

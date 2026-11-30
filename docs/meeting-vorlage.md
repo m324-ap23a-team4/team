@@ -1,7 +1,6 @@
 # Meeting-Vorlage – Protokoll
 
-> **Tipp für Cedric (Protokollführer):**  
-> Für jeden Schultag einfach den Inhalt dieser Vorlage kopieren, in eine neue Datei (z.B. `docs/meetings/2026-11-16.md`) einfügen und während der beiden Meetings kurz ausfüllen.
+> Für jeden Schultag eine Kopie unter `docs/meetings/YYYY-MM-DD.md` ablegen und im Morgenmeeting ausfüllen. Review, Rückblick und Aufgabenverteilung gehören in dasselbe Meeting. Feedback wird laufend schriftlich geteilt.
 
 ---
 
@@ -9,13 +8,19 @@
 - **Datum:** [TT.MM.JJJJ]
 - **Block:** [z.B. Block 3 / Welle 1]
 - **Moderation:** Loris Imbrogno
-- **Protokoll & Timekeeper:** Cedric
+- **Protokoll:** [Name]
+- **Timekeeper:** [Name]
 - **Anwesend:** [x] Loris, [x] Cedric, [x] Karol, [x] Andrin, [x] Marvin
 - **Entschuldigt / Abwesend:** [keine / Name]
 
 ---
 
-## 1. Morning Check-In & Task-Planung (Start: 08:00 – Max. 15 Min.)
+## Morgenmeeting (08:00 bis spätestens 08:15)
+
+### Review seit dem letzten Block
+
+- **Fertiggestellt oder gemergt:** [Tickets / PRs]
+- **In Review oder noch in Arbeit:** [Tickets / PRs]
 
 ### Reihum-Status der Teammitglieder
 | Mitglied | 1. Was habe ich seit dem letzten Mal gemacht? | 2. Was nehme ich mir heute vor? (Task auf Board) | 3. Gibt es Blocker oder brauche ich Hilfe? |
@@ -31,25 +36,14 @@
 - *Benötigt Ops neue Endpunkte/Healthchecks von Dev?* [Ja / Nein – Details:]
 - *Gefundene Blocker & Massnahmen:* [ ]
 
----
+### Rückblick auf den letzten Block
 
-## 2. Wrap-Up & Mini-Retrospektive (Ende: 11:15 – Max. 15 Min.)
+- **Was lief gut?** [ ]
+- **Wo gab es Schwierigkeiten?** [ ]
+- **Welche konkrete Verbesserung setzen wir um?** [ ]
 
-### Status der Aufgaben auf dem Board
-- [x] **Fertiggestellt & gemergt (Done):**
-  - [z.B. Task #15: Ortschafts-Endpunkt GET implementiert]
-- [ ] **In Arbeit (In Progress / In Review):**
-  - [z.B. Task #18: Docker Compose Setup – wartet auf Review]
+### Aufgaben für den aktuellen Block
 
-### Mini-Retrospektive (5 Minuten)
-- **Was lief heute besonders gut?**
-  - 
-- **Wo gab es Reibungsverluste oder Probleme?**
-  - 
-- **Konkrete Verbesserungsmassnahme für nächsten Schultag:**
-  - 
-
-### Action Items für die Folgewoche
-| Was | Wer | Bis wann |
+| Ticket / Aufgabe | Wer | Bis wann |
 |---|---|---|
-| [z.B. PR #5 reviewen] | Andrin | Nächster Blocktag |
+| [z. B. PR #5 reviewen] | [Name] | [Termin] |
