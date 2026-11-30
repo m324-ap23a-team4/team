@@ -11,14 +11,14 @@
 Beide Microservices folgen dem Prinzip **Trunk-based Development** mit kurzlebigen Feature-Branches, verpflichtenden Pull-Request-Reviews und geschütztem `main`-Branch (`Branch Protection`):
 
 ```text
-  Pull Request ─┬─► [ ci.yml: verify ] ──► [ docker-build-check ] ──► Merge-Freigabe (kein Push nach GHCR)
+  Pull Request ─┬─► [ ci.yml: verify ] ──► [ docker-build-check (nur ms2) ] ──► Merge-Freigabe (kein Push nach GHCR)
                 │     (npm ci, lint, build, unit-test)
                 └─► [ integration.yml: integration ]
                       (echte PostgreSQL 16 + echter HTTP-Call MS2 -> MS1)
 
-  Push auf main ─┬─► [ ci.yml: verify ] ───────────────────────────► [ publish / publish-ghcr ]
-                 │     (muss grün sein!)                               (Build & Push nach ghcr.io
-                 └─► [ integration.yml: integration ]                   mit sha-<7>, latest & Digest)
+  Push auf main ─┬─► [ ci.yml: verify ] ──────────────────────────────────────► [ publish (ms1) / publish-ghcr (ms2) ]
+                 │     (muss grün sein!)                                         (Build & Push nach ghcr.io
+                 └─► [ integration.yml: integration ]                             nur aus main: sha-<7>, latest & Digest)
 ```
 
 ---
@@ -26,8 +26,8 @@ Beide Microservices folgen dem Prinzip **Trunk-based Development** mit kurzlebig
 ## 2. Teil A: Build, Continuous Testing & Pipeline-Varianten
 
 ### 2.1 Trigger, Fail-Fast & verifizierte Pipeline-Läufe (`#10`)
-- **`pull_request`:** Prüft jede Änderung vor dem Merge nach `main` (`verify` + `integration` + `docker-build-check`).
-- **`push` auf `main` (& SemVer-Tags `v*.*.*`):** Führt die Prüfungen erneut auf dem integrierten Stand aus und gibt erst bei Erfolg (`needs: verify`) den Artefakt-Publish frei.
+- **`pull_request`:** Prüft jede Änderung vor dem Merge nach `main` (`verify` + `integration`; in `ms2` zusätzlich `docker-build-check`).
+- **`push` auf `main`:** Führt die Prüfungen erneut auf dem integrierten Stand aus und gibt ausschliesslich auf `main` nach Erfolg (`needs: verify`) den Artefakt-Publish frei (kein Publish von Commits ausserhalb von `main`).
 - **`workflow_dispatch`:** Erlaubt der Lehrperson und dem Team jederzeit einen manuellen Pipeline-Start direkt über GitHub Actions.
 - **`concurrency` (`cancel-in-progress: true`):** Bricht veraltete Läufe bei schnellen Folge-Commits auf demselben Branch sofort ab.
 
@@ -42,17 +42,17 @@ Beide Microservices folgen dem Prinzip **Trunk-based Development** mit kurzlebig
 
 ### 2.2 Teststufen: Unit-Tests vs. Integrationstests (`#15`)
 
-Wir trennen zwei automatisierte Teststufen sauber voneinander (siehe auch Testpyramide in [api-spezifikation.md](./api-spezifikation.md)):
+Wir trennen zwei automatisierte Teststufen sauber voneinander (siehe auch Testpyramide in [api-spezifikation.md](./api-spezifikation.md)); in `ms2` ergänzt ein PR-Dry-Run (`docker-build-check`) die Prüfung des Multi-Stage-Dockerfiles:
 
-| Merkmal | **Unit-Tests (P2)** | **Integrationstests (P3-A3)** |
-|---|---|---|
-| **Befehl** | `npm test` | `npm run test:integration` |
-| **Ordner** | `test/` | `test-integration/` |
-| **Datenbank** | keine (Fake-/In-Memory-Repository) | echte PostgreSQL 16 (`postgres:16-alpine`) |
-| **MS2 → MS1** | gemockt (`fetch`-Mock liefert 200/404) | echter HTTP-Call an laufenden `ms1` |
-| **Dauer** | Millisekunden | wenige Sekunden (inkl. DB-Start in CI) |
-| **Prüft** | Validierung & Geschäftslogik pro Endpunkt | SQL-Queries, `UNIQUE`-Constraints, Service-Zusammenspiel |
-| **CI-Workflow** | `ci.yml` (Job `verify`) | `integration.yml` (Job `integration`) |
+| Merkmal | **Unit-Tests (P2)** | **Integrationstests (P3-A3)** | **Container-Build-Check (nur `ms2`)** |
+|---|---|---|---|
+| **Befehl / Action** | `npm test` | `npm run test:integration` | `docker/build-push-action` (`push: false`) |
+| **Ordner / Datei** | `test/` | `test-integration/` | `Dockerfile` |
+| **Datenbank** | keine (Fake-/In-Memory-Repository) | echte PostgreSQL 16 (`postgres:16-alpine`) | keine |
+| **MS2 → MS1** | gemockt (`fetch`-Mock liefert 200/404) | echter HTTP-Call an laufenden `ms1` | – |
+| **Dauer** | Millisekunden | wenige Sekunden (inkl. DB-Start in CI) | ~20–30 s (mit GHA-Layer-Cache) |
+| **Prüft** | Validierung & Geschäftslogik pro Endpunkt | SQL-Queries, `UNIQUE`-Constraints, Service-Zusammenspiel | Multi-Stage-Image baut im PR fehlerfrei |
+| **CI-Workflow** | `ci.yml` (Job `verify`, `ms1` & `ms2`) | `integration.yml` (Job `integration`, `ms1` & `ms2`) | `ci.yml` (Job `docker-build-check`, nur `ms2`) |
 
 #### Abdeckung der Integrationstests
 - **`ms1` (gegen `db-ms1`, [Run `46384818216`](https://github.com/m324-ap23a-team4/ms1/actions/runs/46384818216)):**
@@ -69,16 +69,20 @@ Wir trennen zwei automatisierte Teststufen sauber voneinander (siehe auch Testpy
 - `integration.yml` startet `services: postgres:16-alpine` mit Healthcheck (`pg_isready`) auf den Compose-Ports (`db-ms1: 5433`, `db-ms2: 5434`).
 - In `ms2` checkt der Job zusätzlich `ms1` (`main`) aus, baut und startet ihn gegen `db-ms1` und wartet auf `GET /health`, bevor die Tests starten.
 - **Isolation:** Jeder Testlauf legt ein eigenes PostgreSQL-Schema (`it_<zufall>`) an und räumt es mit `DROP SCHEMA ... CASCADE` am Ende wieder auf.
+- **Umgebungsvariablen:** `TEST_DATABASE_URL` überschreibt die Datenbankverbindung (Standard in `ms1`: `postgres://postgres:postgres@localhost:5433/postgres`, Standard in `ms2`: `postgres://postgres:postgres@localhost:5434/postgres`). In `ms2` steuert zusätzlich `MS1_URL` die Adresse des Ortschaften-Service (Standard: `http://localhost:3001`).
 - **Lokal ausführen:**
   ```bash
+  # Test-Datenbanken starten (Ports wie in Docker Compose)
   docker run -d --name it-db-ms1 -p 5433:5432 -e POSTGRES_PASSWORD=postgres postgres:16-alpine
   docker run -d --name it-db-ms2 -p 5434:5432 -e POSTGRES_PASSWORD=postgres postgres:16-alpine
 
   # In ms1:
   npm run test:integration
 
-  # In ms2 (bei laufendem ms1 auf Port 3001):
-  DATABASE_URL=postgres://postgres:postgres@localhost:5433/postgres PORT=3001 npm --prefix ../ms1 run dev
+  # Für ms2 – zuerst in einem zweiten Terminal im ms1-Repo MS1 starten:
+  DATABASE_URL=postgres://postgres:postgres@localhost:5433/postgres PORT=3001 npm run dev
+
+  # Danach im ersten Terminal im ms2-Repo die Integrationstests starten:
   npm run test:integration
   ```
 
@@ -155,14 +159,14 @@ Wir haben drei Optionen evaluiert und uns für die **GitHub Container Registry (
 - **MS2 (Immobilien):** `ghcr.io/m324-ap23a-team4/ms2` ([MS2 CI-Workflow](https://github.com/m324-ap23a-team4/ms2/actions/workflows/ci.yml) · [GHCR-Paket `ms2`](https://github.com/orgs/m324-ap23a-team4/packages/container/package/ms2))
 
 ### 3.3 Workflow-Integration, Versionierung & Tags
-In beiden Repositories startet der Publish-Job (`publish` in `ms1`, `publish-ghcr` in `ms2`) **ausschliesslich nach erfolgreichem `verify`-Job (`needs: verify`)** und **nur auf `main`** (bzw. bei `ms2` zusätzlich auf SemVer-Tags `v*.*.*`). Bei Pull Requests läuft stattdessen nur ein unverbindlicher Build-Check ohne Registry-Push.
+In beiden Repositories startet der Publish-Job (`publish` in `ms1`, `publish-ghcr` in `ms2`) **ausschliesslich nach erfolgreichem `verify`-Job (`needs: verify`)** und **ausschliesslich für `refs/heads/main`** (Trunk-based Development – kein Publish von Commits ausserhalb von `main`). Bei Pull Requests wird `publish` übersprungen (`ms1` führt im PR `verify` aus, `ms2` führt im PR `verify` + den `docker-build-check` Dry-Run ohne Push aus).
 
 Beide Services verwenden ein einheitliches, rückverfolgbares Tagging-Schema:
 
 | Referenz / Tag | Beispiel (`ms1` / `ms2`) | Verwendung |
 |---|---|---|
-| **`sha-<7 Zeichen>`** | `ghcr.io/m324-ap23a-team4/ms1:sha-2fc3e7b`<br>`ghcr.io/m324-ap23a-team4/ms2:sha-6fd484c` | **Unveränderlicher Primär-Tag:** Ordnet jedes Image exakt einem Git-Commit zu. Grundlage für reproduzierbare Deployments und Rollbacks in P4. |
-| **`1.0.<run>` / `vX.Y.Z`** | `ghcr.io/m324-ap23a-team4/ms2:1.0.12` / `1.0.0` | Fortlaufende Build-Nummer bzw. SemVer-Release-Tag (`flavor: latest=false` verhindert, dass ältere SemVer-Tags `latest` überschreiben). |
+| **`sha-<7 Zeichen>`** | `ghcr.io/m324-ap23a-team4/ms1:sha-2fc3e7b`<br>`ghcr.io/m324-ap23a-team4/ms2:sha-6fd484c` | **Unveränderlicher Primär-Tag:** Ordnet jedes Image exakt einem `main`-Commit zu. Grundlage für reproduzierbare Deployments und Rollbacks in P4. |
+| **`1.0.<run>`** *(in `ms2`)* | `ghcr.io/m324-ap23a-team4/ms2:1.0.12` | Fortlaufende Build-Version pro `main`-Pipeline-Durchlauf (`flavor: latest=false` hält `latest` strikt auf `main`). |
 | **`latest`** | `ghcr.io/m324-ap23a-team4/ms1:latest` | Zeigt immer auf den zuletzt erfolgreich von `main` publizierten Build. |
 | **`sha256:<digest>`** | `ghcr.io/m324-ap23a-team4/ms1@sha256:...` | Kryptografischer OCI-Digest, referenziert den exakten Image-Inhalt unveränderlich. |
 
@@ -187,10 +191,22 @@ In **P4** gilt strikt **„Build once, deploy anywhere“**: Auf der Zielumgebun
 
 ### Vergleich: Lokales Compose (`infra/docker-compose.yml`) vs. P4-Deployment (`docker-compose.prod.yml`)
 - **Lokal (Entwicklung, Ticket `#7`):** Baut aus den Nachbarordnern (`build: ../ms1`, `build: ../ms2`).
-- **Zielumgebung (P4):** Zieht ausschliesslich die in P3 getesteten und publizierten Images aus GHCR über explizite `sha-<7>`-Tags:
+- **Zielumgebung (P4):** Vollständige, eigenständig lauffähige Compose-Referenz inkl. PostgreSQL-Datenbanken, Healthchecks, Volumes und Netzwerk `immo-net`, die ausschliesslich die versionierten Images aus GHCR über explizite `sha-<7>`-Tags zieht:
 
 ```yaml
-# Referenz-Konfiguration für P4 (Deployment aus GHCR im Repo infra)
+# Vollständige Referenz-Konfiguration für P4 (docker-compose.prod.yml im Repo infra)
+x-http-healthcheck: &http-healthcheck
+  test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+  interval: 5s
+  timeout: 3s
+  retries: 12
+
+x-postgres-healthcheck: &postgres-healthcheck
+  test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+  interval: 5s
+  timeout: 3s
+  retries: 12
+
 services:
   ms1:
     image: ghcr.io/m324-ap23a-team4/ms1:${MS1_IMAGE_TAG:?MS1_IMAGE_TAG muss gesetzt sein}
@@ -198,10 +214,24 @@ services:
     ports:
       - "3001:3000"
     environment:
-      DATABASE_URL: postgresql://ms1:${MS1_DB_PASSWORD}@db-ms1:5432/ms1
+      DATABASE_URL: postgresql://ms1:${MS1_DB_PASSWORD:?Set MS1_DB_PASSWORD in .env}@db-ms1:5432/ms1
     depends_on:
       db-ms1:
         condition: service_healthy
+    healthcheck: *http-healthcheck
+    networks:
+      - immo-net
+
+  db-ms1:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ms1
+      POSTGRES_DB: ms1
+      POSTGRES_PASSWORD: ${MS1_DB_PASSWORD:?Set MS1_DB_PASSWORD in .env}
+    volumes:
+      - db_ms1_data:/var/lib/postgresql/data
+    healthcheck: *postgres-healthcheck
     networks:
       - immo-net
 
@@ -211,18 +241,40 @@ services:
     ports:
       - "3002:3000"
     environment:
-      DATABASE_URL: postgresql://ms2:${MS2_DB_PASSWORD}@db-ms2:5432/ms2
+      DATABASE_URL: postgresql://ms2:${MS2_DB_PASSWORD:?Set MS2_DB_PASSWORD in .env}@db-ms2:5432/ms2
       MS1_URL: http://ms1:3000
     depends_on:
       db-ms2:
         condition: service_healthy
       ms1:
         condition: service_healthy
+    healthcheck: *http-healthcheck
     networks:
       - immo-net
+
+  db-ms2:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ms2
+      POSTGRES_DB: ms2
+      POSTGRES_PASSWORD: ${MS2_DB_PASSWORD:?Set MS2_DB_PASSWORD in .env}
+    volumes:
+      - db_ms2_data:/var/lib/postgresql/data
+    healthcheck: *postgres-healthcheck
+    networks:
+      - immo-net
+
+volumes:
+  db_ms1_data:
+  db_ms2_data:
+
+networks:
+  immo-net:
+    driver: bridge
 ```
 
 ### Rollout, Smoke-Test & Rollback in P4:
-1. **Rollout:** Die CD-Pipeline übergibt die exakten Commit-Tags aus P3 (`MS1_IMAGE_TAG=sha-<commit>`, `MS2_IMAGE_TAG=sha-<commit>`) und startet die Container per `docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d`.
+1. **Rollout:** Die CD-Pipeline übergibt die exakten Commit-Tags aus P3 (`MS1_IMAGE_TAG=sha-<commit>`, `MS2_IMAGE_TAG=sha-<commit>`) und startet die Container per `docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d --wait`.
 2. **Smoke-Test:** Unmittelbar nach dem Start prüft die Pipeline `GET /health` auf beiden Ports (`HTTP 200 OK`).
 3. **Schnelles Rollback (< 15 s):** Schlägt der Smoke-Test fehl, wird kein neuer Build benötigt – das Deployment setzt das Tag auf das vorherige funktionierende `sha-<alt>`-Image aus GHCR zurück und startet den Dienst neu.
