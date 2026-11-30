@@ -1,15 +1,10 @@
-# API-Spezifikation & Test-Standard (M324 Projekt 5)
+# API-Spezifikation und Teststandard
 
-> **Team 4 – Immobilienplattform mit Microservices**  
-> **Modul:** M324 DevOps & Cloud Computing  
-> **Ablage:** `team/docs/api-spezifikation.md`  
-> **Ticket:** [#11 – API-Doku & Test-Standard](https://github.com/m324-ap23a-team4/team/issues/11)
+MS1 verwaltet Ortschaften, MS2 verwaltet Immobilien. Beide APIs senden JSON. POST-Anfragen brauchen den Header `Content-Type: application/json`. Im lokalen Compose-Setup ist MS1 unter `http://localhost:3001` und MS2 unter `http://localhost:3002` erreichbar. Jeder Service schreibt in seine eigene PostgreSQL-Datenbank.
 
----
+## System- und Service-Architektur
 
-## 1. System- & Service-Architektur
-
-Die Plattform besteht aus zwei eigenständigen Microservices nach dem **Database-per-Service Pattern**:
+Die Plattform besteht aus zwei eigenständigen Microservices nach dem **Database-per-Service Pattern**.
 
 ```text
 +-----------------------+                    +-----------------------+
@@ -23,105 +18,87 @@ Die Plattform besteht aus zwei eigenständigen Microservices nach dem **Database
      PostgreSQL 16                                PostgreSQL 16
 ```
 
-### Verbindliche Architektur-Regeln:
-1. **Kein geteilter Datenbankzugriff:** `ms2` darf **niemals direkt** auf die Datenbank von `ms1` zugreifen.
+### Verbindliche Architektur-Regeln
+1. **Getrennte Datenbanken:** Jeder Dienst greift ausschliesslich auf seine eigene Datenbank zu.
 2. **Schnittstellen-Validierung:** Bei der Erstellung einer Immobilie ruft `ms2` intern `GET /ortschaften/:id` von `ms1` auf. Antwortet `ms1` mit `404 Not Found`, weist `ms2` den Request mit `400 Bad Request` zurück.
-3. **12-Factor-Konfiguration:** Alle Endpunkte, Ports und Verbindungs-URLs werden über Environment-Variablen (`PORT`, `DATABASE_URL`, `MS1_URL`) gesteuert.
+3. **12-Factor-Konfiguration:** Die Dienste beziehen die internen Ports und Verbindungs-URLs aus `PORT`, `DATABASE_URL` und `MS1_URL`.
 
----
 
-## 2. API-Endpunkte Microservice 1: `ms1` (Ortschaften)
+## Healthchecks
 
-Basis-URL lokal: `http://localhost:3001` (Container-intern: `http://ms1:3000`)
+`GET /health` wird auf beiden Services ohne Request-Body aufgerufen und antwortet mit `200 OK`.
 
-### 2.1 `GET /health` (Healthcheck)
-Liefert den aktuellen Betriebsstatus des Dienstes.
+**MS1**
 
-* **HTTP-Methode:** `GET`
-* **Pfad:** `/health`
-* **Response `200 OK`:**
-  ```json
-  {
-    "status": "ok",
-    "service": "ms1"
-  }
-  ```
+```json
+{
+  "status": "ok",
+  "service": "ms1",
+  "uptime": 12.34,
+  "timestamp": "2026-11-23T10:00:00.000Z"
+}
+```
 
----
+**MS2**
 
-### 2.2 `POST /ortschaften` (US1: Ortschaft erfassen)
-Erfasst eine neue Ortschaft im System.
+```json
+{
+  "status": "ok",
+  "service": "ms2"
+}
+```
 
-* **HTTP-Methode:** `POST`
-* **Pfad:** `/ortschaften`
-* **Content-Type:** `application/json`
-* **Request Body (JSON):**
-  ```json
-  {
-    "name": "Niederhasli",
-    "plz": "8155",
-    "gruendungsdatum": "1899-05-15",
-    "einwohner": 5543
-  }
-  ```
-* **Validierungsregeln:**
-  * `name`: Pflichtfeld, String, mind. 2 Zeichen.
-  * `plz`: Pflichtfeld, gültiger String, keine Duplikate.
-  * `gruendungsdatum`: Pflichtfeld, Format `YYYY-MM-DD`.
-  * `einwohner`: Pflichtfeld, Ganzzahl `>= 0`.
+## MS1 · Ortschaft erfassen
 
-* **Response `201 Created`:**
-  ```json
-  {
-    "id": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
-    "name": "Niederhasli",
-    "plz": "8155",
-    "gruendungsdatum": "1899-05-15",
-    "einwohner": 5543
-  }
-  ```
+`POST /ortschaften` erwartet folgende Felder.
 
-* **Response `400 Bad Request` (Validierungsfehler):**
-  ```json
-  {
-    "error": "Validierungsfehler: Einwohnerzahl muss positiv sein.",
-    "field": "einwohner"
-  }
-  ```
+| Feld | Vorgabe |
+| --- | --- |
+| `name` | Pflichtfeld, String mit mindestens zwei Zeichen nach Entfernen äusserer Leerzeichen |
+| `plz` | Pflichtfeld, String aus vier Ziffern, eindeutig in MS1 |
+| `gruendungsdatum` | Pflichtfeld, gültiges Kalenderdatum im Format `YYYY-MM-DD` |
+| `einwohner` | Pflichtfeld, Ganzzahl ab 0. |
 
----
+**Request**
 
-### 2.3 `GET /ortschaften` (US2: Alle Ortschaften auslesen)
-Gibt eine Liste aller erfassten Ortschaften zurück.
+```json
+{
+  "name": "Niederhasli",
+  "plz": "8155",
+  "gruendungsdatum": "1899-05-15",
+  "einwohner": 5543
+}
+```
 
-* **HTTP-Methode:** `GET`
-* **Pfad:** `/ortschaften`
-* **Response `200 OK` (Daten vorhanden):**
-  ```json
-  [
-    {
-      "id": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
-      "name": "Niederhasli",
-      "plz": "8155",
-      "gruendungsdatum": "1899-05-15",
-      "einwohner": 5543
-    }
-  ]
-  ```
-* **Response `200 OK` (Keine Daten):**
-  ```json
-  []
-  ```
+**201 Created**
 
----
+```json
+{
+  "id": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
+  "name": "Niederhasli",
+  "plz": "8155",
+  "gruendungsdatum": "1899-05-15",
+  "einwohner": 5543
+}
+```
 
-### 2.4 `GET /ortschaften/:id` (Einzelabruf & Validierung für MS2)
-Gibt eine einzelne Ortschaft anhand ihrer UUID zurück.
+**400 Bad Request** bei einem ungültigen Feld oder einer bereits vergebenen PLZ. Die Antwort nennt das betroffene Feld.
 
-* **HTTP-Methode:** `GET`
-* **Pfad:** `/ortschaften/:id`
-* **Response `200 OK`:**
-  ```json
+```json
+{
+  "error": "Validierungsfehler: Einwohnerzahl muss positiv sein.",
+  "field": "einwohner"
+}
+```
+
+Bei einer doppelten PLZ lautet `error` «Validierungsfehler: PLZ ist bereits vorhanden.» und `field` lautet `plz`.
+
+## MS1 · Ortschaften auslesen
+
+`GET /ortschaften` wird ohne Request-Body aufgerufen und liefert bei `200 OK` eine nach Namen sortierte Liste. Ohne Einträge lautet die Antwort `[]`.
+
+```json
+[
   {
     "id": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
     "name": "Niederhasli",
@@ -129,104 +106,83 @@ Gibt eine einzelne Ortschaft anhand ihrer UUID zurück.
     "gruendungsdatum": "1899-05-15",
     "einwohner": 5543
   }
-  ```
-* **Response `404 Not Found`:**
-  ```json
-  {
-    "error": "Ortschaft mit ID c3f8a4b2... nicht gefunden."
-  }
-  ```
+]
+```
 
----
+`GET /ortschaften/:id` erwartet die UUID im Pfad und liefert bei `200 OK` ein einzelnes Ortschaftsobjekt in derselben Form wie die POST-Antwort. Für eine unbekannte oder ungültige ID antwortet MS1 mit `404 Not Found`.
 
-## 3. API-Endpunkte Microservice 2: `ms2` (Immobilien)
+```json
+{
+  "error": "Ortschaft mit ID c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d nicht gefunden"
+}
+```
 
-Basis-URL lokal: `http://localhost:3002` (Container-intern: `http://ms2:3000`)
+Wenn eine Leseoperation fehlschlägt, antwortet MS1 bei beiden GET-Endpunkten mit `500 Internal Server Error` und `{"error": "Ortschaften konnten nicht gelesen werden. Bitte später erneut versuchen."}`.
 
-### 3.1 `GET /health` (Healthcheck)
-Liefert den aktuellen Betriebsstatus des Dienstes.
+## MS2 · Immobilie erfassen
 
-* **HTTP-Methode:** `GET`
-* **Pfad:** `/health`
-* **Response `200 OK`:**
-  ```json
-  {
-    "status": "ok",
-    "service": "ms2"
-  }
-  ```
+`POST /immobilien` erwartet einen nichtleeren Typ, positive Zahlen für `zimmer`, `flaeche` und `preis` sowie eine UUID als `ortschaftId`. Die Zahlen müssen endlich sein. MS2 entfernt äussere Leerzeichen aus `typ`. Das optionale `verkaufsdatum` ist ein gültiges Kalenderdatum im Format `YYYY-MM-DD` oder `null`. Fehlt es im Request, speichert MS2 `null`.
 
----
+MS2 fragt die Ortschaft per HTTP über `GET ${MS1_URL}/ortschaften/:id` ab. MS1 muss `200 OK` liefern, bevor MS2 die Immobilie speichert. Bei `404` meldet MS2, dass die Ortschaft fehlt. Bei jedem anderen Status ausser `200` oder einem Verbindungsfehler meldet MS2, dass sich die Ortschaft nicht prüfen liess. Beide Fälle liefern `400 Bad Request` mit `field: "ortschaftId"`. Der HTTP-Aufruf hat ein Zeitlimit von fünf Sekunden.
 
-### 3.2 `POST /immobilien` (US3: Immobilie erfassen)
-Erfasst eine neue Immobilie und prüft die zugehörige Ortschaft via HTTP-Call an `ms1`.
+**Request**
 
-* **HTTP-Methode:** `POST`
-* **Pfad:** `/immobilien`
-* **Content-Type:** `application/json`
-* **Request Body (JSON):**
-  ```json
-  {
-    "typ": "Haus",
-    "zimmer": 5.5,
-    "flaeche": 145.0,
-    "ortschaftId": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
-    "preis": 1250000,
-    "verkaufsdatum": null
-  }
-  ```
+```json
+{
+  "typ": "Haus",
+  "zimmer": 5.5,
+  "flaeche": 145,
+  "ortschaftId": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
+  "preis": 1250000,
+  "verkaufsdatum": null
+}
+```
 
-* **Validierungsregeln:**
-  * `typ`: Pflichtfeld (z.B. "Haus", "Wohnung", "Gewerbe").
-  * `zimmer`: Pflichtfeld, Zahl `> 0`.
-  * `flaeche`: Pflichtfeld, Zahl in m² `> 0`.
-  * `ortschaftId`: Pflichtfeld, muss als valide Ortschaft in `ms1` existieren (`GET /ortschaften/:id`).
-  * `preis`: Pflichtfeld, Zahl `> 0`.
+**201 Created**
 
-* **Response `201 Created`:**
-  ```json
-  {
-    "id": "e9b1c2d3-4a5f-6e7b-8c9d-0a1b2c3d4e5f",
-    "typ": "Haus",
-    "zimmer": 5.5,
-    "flaeche": 145.0,
-    "ortschaftId": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
-    "preis": 1250000,
-    "verkaufsdatum": null,
-    "createdAt": "2026-11-23T10:15:00.000Z"
-  }
-  ```
+```json
+{
+  "id": "e9b1c2d3-4a5f-4e7b-8c9d-0a1b2c3d4e5f",
+  "typ": "Haus",
+  "zimmer": 5.5,
+  "flaeche": 145,
+  "ortschaftId": "c3f8a4b2-9d1e-4f7a-8b2c-1e4d5a6b7c8d",
+  "preis": 1250000,
+  "verkaufsdatum": null
+}
+```
 
-* **Response `400 Bad Request` (Ortschaft existiert nicht):**
-  ```json
-  {
-    "error": "Validierungsfehler: Angegebene Ortschaft existiert nicht in MS1.",
-    "field": "ortschaftId"
-  }
-  ```
+**400 Bad Request** bei unbekannter Ortschaft.
 
----
+```json
+{
+  "error": "Validierungsfehler: Angegebene Ortschaft existiert nicht in MS1.",
+  "field": "ortschaftId"
+}
+```
 
-## 4. Test-Standard & Testpyramide
+### Fehlerbehandlung für POST-Anfragen
 
-Gemäss den Bewertungskriterien von M324 setzen wir auf eine fundierte **Testpyramide**:
+Beide Services antworten bei syntaktisch ungültigem JSON mit `400 Bad Request` und `{"error": "Validierungsfehler: Ungültiger JSON-Body.", "field": "body"}`. Ein zu grosser Body ergibt `413 Payload Too Large` mit `{"error": "Request-Body ist zu gross."}`. Bei einem unerwarteten internen Fehler liefern beide `500 Internal Server Error` mit `{"error": "Interner Serverfehler."}`.
+
+## Teststandard und Testpyramide
 
 ```text
          / \
-        / E2E \       <-- Minimal (spätere Phasen)
+        / E2E \       <-- Serviceübergreifender Ablauf
        /-------\
-      / Integr. \     <-- Docker Compose Test / API Tests
+      / Integr. \     <-- PostgreSQL und HTTP
      /-----------\
-    /  Unit-Tests \   <-- Fundament: Schnell, isoliert, gemockt (Jetzt P2)
+    /  Unit-Tests \   <-- Isolierte API-Tests mit Test-Doubles
    +---------------+
 ```
 
-### 4.1 Unit-Testing Best Practices:
-1. **Isolierte Ausführung:** Alle Unit-Tests laufen mit `npm test` blitzschnell und unabhängig von laufenden Datenbanken oder anderen Microservices.
-2. **Mocking von externen Abhängigkeiten:**
-   * In `ms1`: Datenbankaufrufe werden gemockt oder über In-Memory-Repository getestet.
-   * In `ms2`: Der HTTP-Aufruf an `ms1` (`GET /ortschaften/:id`) wird im Unit-Test gemockt (Happy Path simuliert 200 OK, Sad Path simuliert 404).
-3. **Happy Path & Sad Path:** Für jeden Endpunkt sind mindestens 2–3 Testfälle vorhanden:
-   * **Happy Path:** Valide Eingaben -> Korrekter Status-Code (200 / 201), Datenstruktur vollständig.
-   * **Sad Path:** Ungültige Eingaben, negative Zahlen, fehlende Pflichtfelder, nicht existierende IDs -> Status 400 bzw. 404 mit erklärender Fehlermeldung.
-4. **TSDoc / JavaDoc Dokumentation:** Jeder Testfall ist strukturiert kommentiert (Ziel, Vorbedingung, erwartetes Ergebnis).
+Jeder Testfall erhält einen TSDoc-Kommentar (`/** … */`), der den geprüften Fall und das erwartete Verhalten benennt. Mit `npm ci` und `npm test` werden die Tests im jeweiligen Service-Repository ausgeführt. Die isolierten API-Tests nutzen einen lokalen Express-Testserver, Fake-Repositories und für MS2 einen Mock des ausgehenden HTTP-Aufrufs. Sie brauchen keine laufende Datenbank und keinen separat gestarteten Service.
+
+| Story | Happy Path und Grenzfälle | Fehlerfälle | Tests |
+| --- | --- | --- | --- |
+| US1 · POST Ortschaft | `201` mit UUID und gespeicherten Werten. Null Einwohner und ein gültiger Schalttag werden akzeptiert. | Negative Einwohnerzahl, doppelte PLZ, fehlender Name und ungültiger Kalendertag ergeben `400`. Datum und Nullwert werden im selben Testfall geprüft. | [5 in MS1-PR #1](https://github.com/m324-ap23a-team4/ms1/pull/1/files) |
+| US2 · GET Ortschaften | Gefüllte und leere Liste, vorhandene ID sowie erneuter Abruf einer per POST angelegten Ortschaft ergeben `200`. | Unbekannte ID ergibt `404`. Lesefehler ergibt `500`. | [6 in MS1-PR #2](https://github.com/m324-ap23a-team4/ms1/pull/2/files) |
+| US3 · POST Immobilie | MS1 antwortet mit `200`, MS2 speichert und antwortet mit `201`. | MS1 liefert `404` oder einen Serverfehler, Zimmerzahl ist negativ oder Preis ist `0`. MS2 liefert `400` und speichert nichts. | [4 in MS2-PR #1](https://github.com/m324-ap23a-team4/ms2/pull/1/files) |
+
+Die 15 isolierten Tests bilden die Basis. Integrationstests sollen zusätzlich echte SQL-Abfragen, eindeutige PLZ und Speicherung in PostgreSQL prüfen. Der serviceübergreifende Prüffall legt eine Ortschaft in MS1 an und verwendet ihre UUID im POST an MS2. MS2 prüft die Ortschaft über den echten Detail-Endpunkt und speichert die Immobilie in seiner eigenen Datenbank.
