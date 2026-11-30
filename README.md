@@ -13,7 +13,7 @@ Dieses Dokument dient der Lehrperson und dem Team als zentraler Einstiegspunkt m
 | **Board-Tickets (P2)** | 🎯 [Aufgaben & Tickets](./docs/board-tickets-p2.md) | Vordefinierte Karten für P2 (US1–US3, Walking Skeleton, CI) |
 | **Meetings & Prozesse** | 📋 [D3: Meetings und Arbeitsprozesse](./docs/D3_Meetings_Prozesse.md) | Verbindliche Meeting-Struktur, Timeboxes & Rollen |
 | **Meeting-Protokolle** | 📅 [Protokoll 23.11.2026](./docs/meetings/2026-11-23.md) | Aktuelles Protokoll (Sprint 1 Check-In & Tagesplanung) |
-| **Meeting-Vorlage** | ✍️ [Meeting-Protokoll Vorlage](./docs/meeting-vorlage.md) | Standard-Template zum Kopieren für Check-Ins & Retros |
+| **Meeting-Vorlage** | ✍️ [Meeting-Protokoll Vorlage](./docs/meeting-vorlage.md) | Vorlage für Review, Rückblick und Aufgabenplanung im Morgenmeeting |
 | **Entscheidungen** | 🎫 [Ticket #1: Kickoff-Entscheidungen](https://github.com/m324-ap23a-team4/team/issues/1) | Begründete Architekturentscheidungen (closed) |
 | **Vereinbarung** | 🤝 [Vertrag Dev ↔ Ops](./docs/team-vereinbarung.md) | Schnittstellen, DoD, DoR & Arbeitsregeln |
 | **Retrospektiven** | ⚠️ [Retrospektiven (Deprecated)](./docs/retrospektiven.md) | Veraltet – Retros finden neu direkt im Meeting-Protokoll statt |
@@ -55,9 +55,9 @@ Unsere Microservices-Architektur ist in 4 Repositories innerhalb der Organisatio
 | Repository | Zweck | Status / Pipeline | Hauptverantwortung |
 |---|---|---|---|
 | [**`team`**](https://github.com/m324-ap23a-team4/team) | Team-Organisation, Theorie, Docs & Retros | Aktiv | Alle Mitglieder (Write) |
-| [**`ms1`**](https://github.com/m324-ap23a-team4/ms1) | Microservice 1: Ortschaften (Web-API) | [CI Actions](https://github.com/m324-ap23a-team4/ms1/actions) (✓ Grün) | Teilgruppe A (Dev) |
-| [**`ms2`**](https://github.com/m324-ap23a-team4/ms2) | Microservice 2: Immobilien (Web-API) | [CI Actions](https://github.com/m324-ap23a-team4/ms2/actions) | Teilgruppe A (Dev) |
-| [**`infra`**](https://github.com/m324-ap23a-team4/infra) | Docker Orchestrierung & Runbook | Bereit für Phase A | Teilgruppe B (Ops) |
+| [**`ms1`**](https://github.com/m324-ap23a-team4/ms1) | Microservice 1: Ortschaften (Web-API) | [CI Actions](https://github.com/m324-ap23a-team4/ms1/actions) | Dev |
+| [**`ms2`**](https://github.com/m324-ap23a-team4/ms2) | Microservice 2: Immobilien (Web-API) | [CI Actions](https://github.com/m324-ap23a-team4/ms2/actions) | Dev |
+| [**`infra`**](https://github.com/m324-ap23a-team4/infra) | Docker Orchestrierung & Runbook | [Repository](https://github.com/m324-ap23a-team4/infra) | Ops |
 
 ---
 
@@ -67,8 +67,8 @@ Unsere Microservices-Architektur ist in 4 Repositories innerhalb der Organisatio
 | **Kanban Board** | [M324 Team 4 Board (GitHub Projects)](https://github.com/orgs/m324-ap23a-team4/projects/1) |
 | **GitHub Organisation** | [github.com/m324-ap23a-team4](https://github.com/m324-ap23a-team4) |
 | **Zeitlogging** | Tymeprint (individuell) |
-| **Produktionsumgebung** | (wird in Phase A bereitgestellt) |
-| **Runbook** | [infra/README.md](https://github.com/m324-ap23a-team4/infra) (ab Phase A) |
+| **Produktionsumgebung** | Geplant |
+| **Runbook** | [infra/README.md](https://github.com/m324-ap23a-team4/infra) |
 
 ## Lernjournale
 
