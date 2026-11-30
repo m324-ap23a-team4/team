@@ -18,5 +18,7 @@ Dieser Ordner enthält alle verbindlichen Arbeits- und Prozessdokumente von Team
    *Protokoll:* Schultag 23.11.2026 (Check-In, Schnittstellen-Absprache & Tagesplanung).
 7. **[api-spezifikation.md](./api-spezifikation.md)**  
    *Schnittstellen & Tests:* Vollständige API-Spezifikation für `ms1` und `ms2` (Healthcheck, US1, US2, US3) inkl. Database-per-Service Regeln und Testpyramiden-Standard (Ticket #11).
-8. **[retrospektiven.md](./retrospektiven.md) [DEPRECATED]**  
+8. **[p3-ci-artefakte.md](./p3-ci-artefakte.md)**  
+   *P3 CI & Artefakte:* Teststufen Unit vs. Integration ([#15](https://github.com/m324-ap23a-team4/team/issues/15)), CI-Varianten und GHCR-Artefakte.
+9. **[retrospektiven.md](./retrospektiven.md) [DEPRECATED]**  
    *Reflexion:* Veraltet – Da kein Phasenwechsel mehr stattfindet, werden Retrospektiven kontinuierlich wöchentlich in den Meeting-Protokollen ([meeting-vorlage.md](./meeting-vorlage.md)) geführt.
