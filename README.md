@@ -17,6 +17,7 @@ Dieses Dokument dient der Lehrperson und dem Team als zentraler Einstiegspunkt m
 | **Entscheidungen** | 🎫 [Ticket #1: Kickoff-Entscheidungen](https://github.com/m324-ap23a-team4/team/issues/1) | Begründete Architekturentscheidungen (closed) |
 | **Vereinbarung** | 🤝 [Vertrag Dev ↔ Ops](./docs/team-vereinbarung.md) | Schnittstellen, DoD, DoR & Arbeitsregeln |
 | **Retrospektiven** | ⚠️ [Retrospektiven (Deprecated)](./docs/retrospektiven.md) | Veraltet – Retros finden neu direkt im Meeting-Protokoll statt |
+| **CI & Artefakte (P3)** | 🚀 [P3: CI, Teststufen & GHCR-Artefakte](./docs/p3-ci-artefakte.md) | Pipelines, Integrationstests, GHCR-Versionierung & P4-Übergabe |
 
 ---
 
