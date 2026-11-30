@@ -84,9 +84,53 @@ Wir trennen zwei automatisierte Teststufen sauber voneinander (siehe auch Testpy
 
 ---
 
-### 2.3 Evaluation der CI-Pipeline-Varianten (`#14`)
+### 2.3 Pipeline-Varianten: Single-Job vs. Parallel-Jobs (Ticket [#14](https://github.com/m324-ap23a-team4/team/issues/14))
 
-*(Messwerte und Vergleichstabelle zwischen **Variante A: Sequenzieller Single-Job** und **Variante B: Parallele Jobs** aus Branch `ci/varianten-vergleich` werden durch Ticket [#14](https://github.com/m324-ap23a-team4/team/issues/14) hier ergänzt.)*
+Beide Varianten liefen am 30.11.2026 real in GitHub Actions, im Repo `ms1` auf dem Test-Branch [`ci/varianten-vergleich`](https://github.com/m324-ap23a-team4/ms1/tree/ci/varianten-vergleich). Jeder Push startete **beide Varianten gleichzeitig** auf demselben Commit, damit die Bedingungen identisch sind.
+
+| | **Variante A: Single-Job** | **Variante B: Parallel-Jobs** |
+|---|---|---|
+| Aufbau | 1 Job: `npm ci` → `lint` → `build` → `unit-test` nacheinander (wie unser `verify`) | 3 Jobs: `lint` und `unit-test` **parallel**, danach `build` (`needs: [lint, unit-test]`) |
+| Workflow | [`variante-a-single-job.yml`](https://github.com/m324-ap23a-team4/ms1/blob/ci/varianten-vergleich/.github/workflows/variante-a-single-job.yml) | [`variante-b-parallel-jobs.yml`](https://github.com/m324-ap23a-team4/ms1/blob/ci/varianten-vergleich/.github/workflows/variante-b-parallel-jobs.yml) |
+
+#### Messung (5 grüne Läufe pro Variante)
+
+| Lauf | Commit | A: Dauer | A: Runner-Zeit | B: Dauer | B: Runner-Zeit |
+|---|---|---|---|---|---|
+| 1 (ohne npm-Cache) | `aee47de` | [16 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46388705276) | 13 s | [33 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46388705399) | 42 s |
+| 2 | `f126dfd` | [16 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46388815320) | 14 s | [36 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46388815394) | 42 s |
+| 3 | `bc7e141` | [19 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46388949504) | 17 s | [34 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46388949496) | 41 s |
+| 4 | `5db1c41` | [21 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46389071854) | 18 s | [33 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46389071982) | 39 s |
+| 6 | `cd18ab9` | [21 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46389268412) | 18 s | [28 s](https://github.com/m324-ap23a-team4/ms1/actions/runs/46389268356) | 34 s |
+| **Mittelwert** | | **18,6 s** | **16,0 s** | **32,8 s** | **39,6 s** |
+
+- **Dauer** = Zeit vom Start des Laufs bis das Ergebnis da ist (Wartezeit am PR).
+- **Runner-Zeit** = Summe der Laufzeiten aller Jobs (verbrauchtes Kontingent an Runner-Minuten).
+
+#### Fehlerlauf (Lauf 5): absichtlicher Typfehler **und** fehlschlagender Test
+
+| | Variante A: Single-Job | Variante B: Parallel-Jobs |
+|---|---|---|
+| Lauf | [16 s, rot](https://github.com/m324-ap23a-team4/ms1/actions/runs/46389197300) | [15 s, rot](https://github.com/m324-ap23a-team4/ms1/actions/runs/46389197309) |
+| Gemeldete Fehler | nur `lint` (`TS2322`). `build` und `unit-test` werden **übersprungen**, der Testfehler bleibt unsichtbar. | `lint` (`TS2322`) **und** `unit-test` (1 von 12 Tests rot) gleichzeitig. `build` übersprungen. |
+
+#### Auswertung
+
+| Kriterium | A: Single-Job | B: Parallel-Jobs |
+|---|---|---|
+| Laufzeit bis Ergebnis | ✅ ~19 s | ❌ ~33 s (fast doppelt so lang) |
+| Runner-Minuten | ✅ ~16 s | ❌ ~40 s (2,5×) |
+| Fehlerübersicht | ❌ nur der erste Fehler sichtbar | ✅ alle Fehler auf einmal |
+| Fail Fast | ✅ bricht beim ersten Fehler ab | ✅ `build` startet nur, wenn `lint` und `unit-test` grün sind |
+| npm-Cache | Kaum Wirkung bei uns: `npm ci` dauert ohne Cache 0,9 s, mit Cache-Treffer 0,7 s (nur 96 Pakete) | gleich, aber `npm ci` läuft in jedem Job einzeln |
+
+**Warum B langsamer ist:** Jeder Job startet eine eigene VM und führt Checkout, Node-Setup und `npm ci` neu aus (gemessen 7–10 s pro Job plus VM-Start). Unsere eigentlichen Prüfungen dauern nur wenige Sekunden (`lint` 1–3 s, `build` 2 s, `unit-test` 1 s). Der Overhead frisst den Parallelisierungs-Gewinn mehrfach auf, und `build` muss zusätzlich auf beide Jobs warten.
+
+#### Entscheid
+
+Wir bleiben bei **Variante A (Single-Job `verify`)**: Sie liefert das Ergebnis fast doppelt so schnell und braucht 2,5× weniger Runner-Minuten. Parallele Jobs lohnen sich erst, wenn einzelne Schritte deutlich länger dauern als der Job-Overhead. Genau dort setzen wir Parallelisierung bereits gezielt ein: Die Integrationstests (PostgreSQL-Service, MS1-Start) laufen in einem **eigenen Workflow `integration` parallel zu `verify`** (Ticket #15).
+
+Den Nachteil von A (nur der erste Fehler ist sichtbar) können wir bei Bedarf ohne zweiten Job lösen, indem der Test-Schritt `if: ${{ !cancelled() }}` erhält und so auch nach einem Lint-Fehler ausgeführt wird.
 
 ---
 
