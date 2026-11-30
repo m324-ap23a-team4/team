@@ -70,3 +70,7 @@ Unsere Microservices-Architektur ist in 4 Repositories innerhalb der Organisatio
 | **Zeitlogging** | Tymeprint (individuell) |
 | **Produktionsumgebung** | (wird in Phase A bereitgestellt) |
 | **Runbook** | [infra/README.md](https://github.com/m324-ap23a-team4/infra) (ab Phase A) |
+
+## Lernjournale
+
+[Karol](https://docs.google.com/document/d/1_owMQmMIrX4RhBA5M3QNQW-C-NLTLK_7UbVGPZ5gwug/edit?usp=sharing)
