@@ -64,7 +64,21 @@ Gemäss Twelve-Factor werden umgebungsspezifische Werte zur Laufzeit als Env-Var
 | **Blue/Green** | Zwei getrennte App-Stacks laufen parallel. Nach Prüfung von Green schaltet der Router den gesamten Traffic um. | Schnelles Zurückschalten bei kompatiblem Datenbankschema. Braucht parallele Kapazität und einen umschaltbaren Traffic-Einstieg. Unser Staging ist eine eigene Abnahmeumgebung. |
 | **Canary** | Ein kleiner Traffic-Anteil geht an die neue Version. Bei guten Fehlerquoten und Latenzen steigt der Anteil schrittweise. | Begrenzt die Auswirkungen auf Kundschaft. Braucht gewichtetes Routing, ausreichend Traffic und aussagekräftige Metriken. |
 
-Vergleich und Auswahl sind dokumentiert. Für die geplanten Fargate-, Load-Balancer- und Blue/Green-Experimente steht ein separater AWS-Account zur Verfügung. Aufbau, beobachtete Unterbrechung und Run-Links können hier ergänzt werden. [Aufgabe #34](https://github.com/m324-ap23a-team4/team/issues/34) **Status: offen.**
+### Praktischer Test auf AWS-Account #2 (ECS Fargate, ALB, RDS)
+
+Auf einem separaten Learner-Lab-Account haben wir unser publiziertes Image `ghcr.io/m324-ap23a-team4/ms1` (`sha-9d56077` als Blue, `sha-1d41a48` als Green) auf **ECS Fargate hinter einem Application Load Balancer** mit zwei Target Groups und **RDS PostgreSQL** betrieben. Eine Sonde fragte während jedes Experiments alle 0.2 s über den ALB ab. Aufbau, Methode, Screenshots und Rohdaten: [P4: AWS-Varianten & Rollout-Experimente](./p4-aws-varianten.md).
+
+| Experiment | Fehler / längster Ausfall | Dauer |
+| --- | --- | --- |
+| Recreate (`min 0 % / max 100 %`) | 476 von 1054 Anfragen HTTP 503, **102.5 s Ausfall** | 212 s |
+| Rolling (`min 100 % / max 200 %`) | **0 Fehler** | 221 s |
+| Blue/Green (Listener-Umschaltung) | **0 Fehler**, Rollback ebenfalls 0 Fehler | Umschalten bzw. Rollback je **0.7 s** |
+| Canary 90/10 (gewichteter Listener) | 0 Fehler, Green erhielt 43 von 600 Anfragen (7.2 %) | sofort umstellbar |
+| Skalierung 2 → 3 Tasks | 3 gesunde Targets in 3 AZs | 41 s |
+| Ausfall eines Tasks (`stop-task`) | **0 Fehler**, ECS ersetzt den Task selbst | – |
+| RDS-Reboot (Single-AZ) | `/ortschaften` 37× HTTP 500, **8.2 s Ausfall**, `/health` blieb 200 | DB nach 67 s zurück |
+
+**Erkenntnis:** Die zustandslosen App-Tasks skalieren und überstehen Ausfälle ohne Fehler. Single Point of Failure bleibt die Datenbank, Lösung wäre RDS Multi-AZ. `/health` prüft die DB nicht und meldet bei DB-Ausfall weiter «ok». Unsere Wahl bleibt EC2 + Compose wegen geringerem Aufwand und rund einem Drittel der Kosten. Bei Bedarf an unterbruchfreien Releases wäre ECS mit Rolling bzw. Blue/Green der nächste Schritt. [Aufgabe #34](https://github.com/m324-ap23a-team4/team/issues/34) **Status: erledigt.**
 
 ## 5. Live-Nachweis für Release, Smoke-Test und Betrieb
 
