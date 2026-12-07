@@ -22,5 +22,7 @@ Dieser Ordner enthält alle verbindlichen Arbeits- und Prozessdokumente von Team
    *P3 CI & Artefakte:* Gesamt-Pipeline, Teststufen (Unit vs. Integration), Variantenvergleich, GHCR-Container-Artefakte (`ms1` & `ms2`), Rechte/Secrets und P4-Deployment-Übergabe.
 9. **[meetings/2026-11-30.md](./meetings/2026-11-30.md)**  
    *Protokoll:* Schultag 30.11.2026 (Start P3, Umstellung auf 1 Morgenmeeting & Aufgabenverteilung).
-10. **[retrospektiven.md](./retrospektiven.md) [DEPRECATED]**  
+10. **[meetings/2026-12-07.md](./meetings/2026-12-07.md)**  
+   *Protokoll:* Schultag 07.12.2026 (Start P4, Mini-Retro, Architekturentscheide CD & AWS, Aufgaben mit Zeitschätzung).
+11. **[retrospektiven.md](./retrospektiven.md) [DEPRECATED]**  
    *Reflexion:* Veraltet – Da kein Phasenwechsel mehr stattfindet, werden Retrospektiven kontinuierlich wöchentlich in den Meeting-Protokollen ([meeting-vorlage.md](./meeting-vorlage.md)) geführt.
