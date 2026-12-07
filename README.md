@@ -19,6 +19,7 @@ Dieses Dokument dient der Lehrperson und dem Team als zentraler Einstiegspunkt m
 | **Vereinbarung** | 🤝 [Vertrag Dev ↔ Ops](./docs/team-vereinbarung.md) | Schnittstellen, DoD, DoR & Arbeitsregeln |
 | **Retrospektiven** | ⚠️ [Retrospektiven (Deprecated)](./docs/retrospektiven.md) | Veraltet – Retros finden neu direkt im Meeting-Protokoll statt |
 | **CI & Artefakte (P3)** | 🚀 [P3: CI, Teststufen & GHCR-Artefakte](./docs/p3-ci-artefakte.md) | Pipelines, Integrationstests, GHCR-Versionierung & P4-Übergabe |
+| **CD & Betrieb (P4)** | [P4-Betriebsdoku](./docs/p4-cd-betrieb.md) | AWS-Deployment, Rollout, Smoke-Test, Rollback und Betriebsrisiken |
 
 ---
 

@@ -26,3 +26,4 @@ Dieser Ordner enthält alle verbindlichen Arbeits- und Prozessdokumente von Team
    *Protokoll:* Schultag 07.12.2026 (Start P4, Mini-Retro, Architekturentscheide CD & AWS, Aufgaben mit Zeitschätzung).
 11. **[retrospektiven.md](./retrospektiven.md) [DEPRECATED]**  
    *Reflexion:* Veraltet – Da kein Phasenwechsel mehr stattfindet, werden Retrospektiven kontinuierlich wöchentlich in den Meeting-Protokollen ([meeting-vorlage.md](./meeting-vorlage.md)) geführt.
+12. **[p4-cd-betrieb.md](./p4-cd-betrieb.md)** – AWS-Deployment, Umgebungen, Secrets, Rollout, Smoke-Test, Rollback und Betriebsrisiken.
