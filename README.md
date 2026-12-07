@@ -13,7 +13,7 @@ Dieses Dokument dient der Lehrperson und dem Team als zentraler Einstiegspunkt m
 | **Board-Tickets (P2)** | 🎯 [Aufgaben & Tickets](./docs/board-tickets-p2.md) | Vordefinierte Karten für P2 (US1–US3, Walking Skeleton, CI) |
 | **API & Tests** | [API-Spezifikation und Teststandard](./docs/api-spezifikation.md) | Endpunkte, JSON-Beispiele und Testfälle für US1–US3 |
 | **Meetings & Prozesse** | 📋 [D3: Meetings und Arbeitsprozesse](./docs/D3_Meetings_Prozesse.md) | Verbindliche Meeting-Struktur, Timeboxes & Rollen |
-| **Meeting-Protokolle** | 📅 [Protokoll 23.11.2026](./docs/meetings/2026-11-23.md) | Aktuelles Protokoll (Sprint 1 Check-In & Tagesplanung) |
+| **Meeting-Protokolle** | 📅 [Protokoll 07.12.2026](./docs/meetings/2026-12-07.md) | Aktuelles Protokoll (Start P4: Retro, CD- & AWS-Entscheide, Aufgaben). Frühere: [30.11.2026](./docs/meetings/2026-11-30.md), [23.11.2026](./docs/meetings/2026-11-23.md) |
 | **Meeting-Vorlage** | ✍️ [Meeting-Protokoll Vorlage](./docs/meeting-vorlage.md) | Vorlage für Review, Rückblick und Aufgabenplanung im Morgenmeeting |
 | **Entscheidungen** | 🎫 [Ticket #1: Kickoff-Entscheidungen](https://github.com/m324-ap23a-team4/team/issues/1) | Begründete Architekturentscheidungen (closed) |
 | **Vereinbarung** | 🤝 [Vertrag Dev ↔ Ops](./docs/team-vereinbarung.md) | Schnittstellen, DoD, DoR & Arbeitsregeln |
