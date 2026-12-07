@@ -70,7 +70,8 @@ Unsere Microservices-Architektur ist in 4 Repositories innerhalb der Organisatio
 | **Kanban Board** | [M324 Team 4 Board (GitHub Projects)](https://github.com/orgs/m324-ap23a-team4/projects/1) |
 | **GitHub Organisation** | [github.com/m324-ap23a-team4](https://github.com/m324-ap23a-team4) |
 | **Zeitlogging** | Tymeprint (individuell) |
-| **Produktionsumgebung** | Geplant |
+| **Staging** | `3.220.86.109` |
+| **Produktionsumgebung** | `3.218.165.71` |
 | **Runbook** | [infra/README.md](https://github.com/m324-ap23a-team4/infra) |
 
 ## Lernjournale
