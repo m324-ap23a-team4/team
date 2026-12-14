@@ -19,7 +19,7 @@
    ┌──────────▼───┐   ┌────▼─────────┐
    │ ECS-Service  │   │ ECS-Service  │      AWS Fargate (serverless, keine VM-Pflege)
    │ ms1-blue     │   │ ms1-green    │      0.25 vCPU / 512 MB pro Task
-   │ sha-9d56077  │   │ sha-1d41a48  │      Image aus GHCR (privat, Pull-Token im Secrets Manager)
+   │ sha-9d56077  │   │ sha-1d41a48  │      Image aus GHCR (zum Testzeitpunkt privat, Pull-Token)
    └──────┬───────┘   └──────┬───────┘
           └───────┬──────────┘
           ┌───────▼────────┐
@@ -31,7 +31,7 @@
 | Baustein | Umsetzung | Warum |
 |---|---|---|
 | Image | `ghcr.io/m324-ap23a-team4/ms1:sha-9d56077` (Blue) und `:sha-1d41a48` (Green) | Build once, deploy many: exakt die in P3 publizierten Artefakte, kein Neu-Build |
-| Registry-Zugriff | `repositoryCredentials` → Secret `ghcr-pull-token` (Scope nur `read:packages`) | GHCR-Pakete sind privat; Token nie in Git oder Task-Definition im Klartext |
+| Registry-Zugriff | `repositoryCredentials` → Secret `ghcr-pull-token` (Scope nur `read:packages`) | GHCR-Pakete waren zum Testzeitpunkt (07.12.2026) noch privat; seit [team#31](https://github.com/m324-ap23a-team4/team/issues/31) sind `ms1`/`ms2` public, der Pull-Token wäre heute nicht mehr nötig. Token nie in Git oder Task-Definition im Klartext |
 | Compute | ECS Fargate, `awsvpc`, 2 Tasks pro Service, Rolle `LabRole` | Keine Server-Pflege, horizontal skalierbar per `desiredCount` |
 | Netzwerk | Security Groups: ALB `:80` offen → Tasks nur `:3000` vom ALB → DB nur `:5432` von den Tasks | Least Privilege, DB nicht aus dem Internet erreichbar |
 | Datenbank | RDS PostgreSQL, Passwort zufällig generiert, nur im Secrets Manager | Managed DB statt Postgres-Container |
