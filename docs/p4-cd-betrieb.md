@@ -2,7 +2,7 @@
 
 Die Immobilienplattform von Team 4 besteht aus MS1 (Ortschaften), MS2 (Immobilien) und einer eigenen PostgreSQL-Datenbank pro Service und Umgebung. Die sieben Abschnitte dokumentieren die gewählte Architektur, den Betriebsablauf und die Abnahmen für [P4](https://gitlab.com/ch-tbz-it/Stud/m324/-/blob/nuy/Projekt/P4_Praxis_CD.md).
 
-**Stand der Abnahme:** Der AWS-Workflow mit Compose-Datei und verpflichtendem Smoke-Test liegt auf `infra/main` ([Infra-PR #3](https://github.com/m324-ap23a-team4/infra/pull/3)). Die Nachweise für Live-Deployments, Freigaben und den Rollback sind unten als offen markiert. Für parallele Ergänzungen bearbeitet jede Person nur ihren benannten Nachweisblock. Screenshots können im jeweiligen Block verlinkt werden, am besten zusammen mit dem zugehörigen GitHub-Actions-Run.
+**Stand der Abnahme:** Der AWS-Workflow mit Compose-Datei und verpflichtendem Smoke-Test liegt auf `infra/main` ([Infra-PR #3](https://github.com/m324-ap23a-team4/infra/pull/3)). Beide AWS-Umgebungen (`Staging` & `Production`), das manuelle Production-Gate, die Smoke-Checks sowie der praktische Rollback und die Wiederherstellung auf Staging sind live verifiziert und unten dokumentiert.
 
 ## 1. Deployment-Repository und Hauptvariante
 
@@ -26,8 +26,8 @@ Staging und Production verwenden dieselbe `docker-compose.prod.yml`, dieselben A
 
 ### Live-Nachweis zum Production-Gate
 
-- **Offen:** Link zum Run mit erfolgreichem Staging und Screenshot oder Run-Ansicht der wartenden Production-Freigabe.
-- Freigabe im selben Run mit Zeitpunkt und anschliessendem Production-Ergebnis verlinken.
+- **Staging → Production Gate verifiziert:** Im [Deploy-to-AWS-Run `47796686797`](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797) lief zuerst [`deploy-staging`](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797/job/146555557494) (50 s, grün). Danach pausierte [`deploy-production`](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797/job/146556070410) am Environment-Gate `production` (**Required reviewers:** `Lorisimbrogno`, `cedi254`), wurde manuell freigegeben und rollte exakt dieselben Image-Tags erfolgreich auf Production aus (34 s, grün).
+- Bei reinen Staging-Testläufen ([`47799661254`](https://github.com/m324-ap23a-team4/infra/actions/runs/47799661254) und [`47799932039`](https://github.com/m324-ap23a-team4/infra/actions/runs/47799932039)) blieb Production wie vorgesehen blockiert bzw. wurde ohne Freigabe abgebrochen.
 
 ## 3. Konfiguration und Secret-Handling
 
@@ -88,21 +88,52 @@ Der Smoke-Test prüft zusätzlich, ob MS1 bei `GET /ortschaften` ein JSON-Array 
 
 ### Live-Nachweis zum GHCR-Artefakt und Deployment
 
-- **Offen:** MS1 mit vollständiger GHCR-Referenz `ghcr.io/m324-ap23a-team4/ms1:sha-<7>`, Digest und CI-Publish-Run.
-- **Offen:** MS2 mit vollständiger GHCR-Referenz `ghcr.io/m324-ap23a-team4/ms2:sha-<7>`, Digest und CI-Publish-Run.
-- Deploy-Run mit Infra-Commit, Staging und Production verlinken. Job Summary und Ausgabe von `docker compose -f docker-compose.prod.yml images` dem jeweiligen Zielhost zuordnen.
+- **MS1:** `ghcr.io/m324-ap23a-team4/ms1:sha-a0f0d7c` · Digest `sha256:dc0da6afa13c5ffdb947e0dddd42b6177725a723670bb35e76c73be1eb22a9b6` (aus [MS1 PR #10](https://github.com/m324-ap23a-team4/ms1/pull/10))
+- **MS2:** `ghcr.io/m324-ap23a-team4/ms2:sha-8951e5a` · Digest `sha256:b8242d9133e6b6bc80150e8cfc409e72f6f96e1c212eff5ab85a263dd383b240` (aus [MS2 PR #8](https://github.com/m324-ap23a-team4/ms2/pull/8))
+- **Deploy-Run (Staging & Production):** [Deploy to AWS `47796686797`](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797) (Infra-Commit `98dd2b1`, [Staging-Job](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797/job/146555557494), [Production-Job](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797/job/146556070410)). Beide EC2-Hosts ziehen exakt dieses Tag-Paar unverändert aus GHCR.
 
 ### Live-Nachweis zum automatischen Smoke-Test
 
-- **Offen:** Link zum Jobschritt mit dem Aufruf von `scripts/smoke-test.sh` und den Prüfergebnissen für MS1 und MS2 auf Staging und Production.
+- In [Deploy to AWS `47796686797`](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797) (Schritt `Deploy and verify from outside EC2`) prüfte `scripts/smoke-test.sh` direkt von aussen gegen `3.220.86.109` (Staging) und `3.218.165.71` (Production): `GET /health` inkl. `version` für `ms1` und `ms2`, `GET /ortschaften` (`200 []`) sowie `POST /immobilien` mit unbekannter UUID (`400`, ohne DB-Eintrag).
+- Auch in den beiden Rollback-/Restore-Läufen ([`47799661254`](https://github.com/m324-ap23a-team4/infra/actions/runs/47799661254) und [`47799932039`](https://github.com/m324-ap23a-team4/infra/actions/runs/47799932039)) bestand `scripts/smoke-test.sh` alle Prüfungen.
 
 ### Live-Nachweis zur Versionsausgabe von `/health`
 
-- **Offen:** Pro Umgebung die beiden HTTP-200-Antworten mit `status`, `service` und `version` einfügen. Beide Versionswerte müssen mit den Tags im Deploy-Run übereinstimmen.
+Geprüft am 14.12.2026 um 08:45 UTC gegen beide laufenden AWS-Instanzen:
+
+```json
+// Staging http://3.220.86.109:3001/health & :3002/health
+{"status":"ok","service":"ms1","version":"sha-a0f0d7c","uptime":2984.686622321,"timestamp":"2026-12-14T08:45:46.312Z"}
+{"status":"ok","service":"ms2","version":"sha-8951e5a"}
+
+// Production http://3.218.165.71:3001/health & :3002/health
+{"status":"ok","service":"ms1","version":"sha-a0f0d7c","uptime":2983.302948308,"timestamp":"2026-12-14T08:45:47.123Z"}
+{"status":"ok","service":"ms2","version":"sha-8951e5a"}
+```
 
 ### Live-Nachweis zu Logs und Monitoring
 
-- **Offen:** Screenshot oder gekürzter Log-Auszug mit Umgebung, Zeitpunkt, Containerstatus und Startmeldungen beider Services. Zugangsdaten ausblenden.
+Geprüft am 14.12.2026 auf beiden EC2-Hosts in `~/m324-deploy`:
+
+```text
+=== AWS Staging (3.220.86.109) ===
+NAME                   IMAGE                                      STATUS
+m324-deploy-db-ms1-1   postgres:16-alpine                         Up 49 minutes (healthy)
+m324-deploy-db-ms2-1   postgres:16-alpine                         Up 49 minutes (healthy)
+m324-deploy-ms1-1      ghcr.io/m324-ap23a-team4/ms1:sha-a0f0d7c   Up 49 minutes (healthy)
+m324-deploy-ms2-1      ghcr.io/m324-ap23a-team4/ms2:sha-8951e5a   Up 49 minutes (healthy)
+ms1-1  | MS1 hört auf Port 3000
+ms2-1  | MS2 hört auf Port 3000
+
+=== AWS Production (3.218.165.71) ===
+NAME                   IMAGE                                      STATUS
+m324-deploy-db-ms1-1   postgres:16-alpine                         Up 49 minutes (healthy)
+m324-deploy-db-ms2-1   postgres:16-alpine                         Up 49 minutes (healthy)
+m324-deploy-ms1-1      ghcr.io/m324-ap23a-team4/ms1:sha-a0f0d7c   Up 49 minutes (healthy)
+m324-deploy-ms2-1      ghcr.io/m324-ap23a-team4/ms2:sha-8951e5a   Up 49 minutes (healthy)
+ms1-1  | MS1 hört auf Port 3000
+ms2-1  | MS2 hört auf Port 3000
+```
 
 Nach dem Deploy sind Compose-Healthchecks, der externe Smoke-Test und Containerlogs die vorgesehenen Betriebssignale. Auf dem Zielhost im Verzeichnis `~/m324-deploy` liefern diese Befehle Status und letzte Meldungen.
 
@@ -111,7 +142,7 @@ docker compose -f docker-compose.prod.yml ps
 docker compose -f docker-compose.prod.yml logs --tail=100 ms1 ms2 db-ms1 db-ms2
 ```
 
-Die Checks zeigen Erreichbarkeit und Containerzustand zum Prüfzeitpunkt. Eine kontinuierliche Alarmierung ist im geprüften Stand offen.
+Die Checks zeigen Erreichbarkeit und Containerzustand zum Prüfzeitpunkt. Eine kontinuierliche Alarmierung wird ergänzend im Zusatzauftrag `Z3` aufgebaut.
 
 ## 6. Rollback-Strategie und praktischer Nachweis
 
@@ -123,9 +154,10 @@ Die Checks zeigen Erreichbarkeit und Containerzustand zum Prüfzeitpunkt. Eine k
 
 ### Live-Nachweis zum praktischen Rollback
 
-- **Offen:** Run-Link und `/health`-Antworten für das Ausgangsrelease sowie das zuvor erfolgreiche Zielpaar dokumentieren.
-- Separaten `workflow_dispatch`-Run mit beiden Ziel-Tags, Staging-Ergebnis und Production-Freigabe verlinken.
-- `/health`-Antworten nach dem Rollback, erfolgreiches Smoke-Ergebnis und Dauer von Auslösung bis erfolgreicher Nachprüfung ergänzen. Für einen Probelauf auf Staging die Testumgebung angeben und einen allfälligen Production-Schritt als offen ausweisen.
+- **Ausgangsstand vor dem Test:** Staging (`3.220.86.109`) lief auf `ms1:sha-a0f0d7c` und `ms2:sha-8951e5a` ([Run `47796686797`](https://github.com/m324-ap23a-team4/infra/actions/runs/47796686797)), dazu wurden die Folgetags `ms1:sha-08d8902` ([PR #11](https://github.com/m324-ap23a-team4/ms1/pull/11)) und `ms2:sha-d3cf6ee` ([PR #9](https://github.com/m324-ap23a-team4/ms2/pull/9)) in GHCR publiziert.
+- **Testlauf 1 (neues Paar auf Staging):** Per `workflow_dispatch` wurde im [Run `47799661254`](https://github.com/m324-ap23a-team4/infra/actions/runs/47799661254) auf Staging umgeschaltet (`deploy-staging`: **success**, `scripts/smoke-test.sh` grün; `deploy-production` bewusst ohne Freigabe beendet).
+- **Testlauf 2 (Rollback zurück auf `sha-a0f0d7c` & `sha-8951e5a`):** Per `workflow_dispatch` wurden im [Run `47799932039`](https://github.com/m324-ap23a-team4/infra/actions/runs/47799932039) auf Staging exakt die vorherigen Tags `sha-a0f0d7c` und `sha-8951e5a` wiederhergestellt (`deploy-staging`: **success**, `scripts/smoke-test.sh` grün; `deploy-production` als Probelauf auf Staging bewusst abgebrochen).
+- **Ergebnis:** `/health` auf Staging (`3.220.86.109`) lieferte danach wieder `version: "sha-a0f0d7c"` (`ms1`) und `version: "sha-8951e5a"` (`ms2`). Production (`3.218.165.71`) blieb während der gesamten Staging-Übung unberührt auf `sha-a0f0d7c` / `sha-8951e5a`.
 
 ## 7. Offene Betriebsrisiken und Gegenmassnahmen
 
