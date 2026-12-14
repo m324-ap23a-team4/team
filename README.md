@@ -20,6 +20,7 @@ Dieses Dokument dient der Lehrperson und dem Team als zentraler Einstiegspunkt m
 | **Retrospektiven** | ⚠️ [Retrospektiven (Deprecated)](./docs/retrospektiven.md) | Veraltet – Retros finden neu direkt im Meeting-Protokoll statt |
 | **CI & Artefakte (P3)** | 🚀 [P3: CI, Teststufen & GHCR-Artefakte](./docs/p3-ci-artefakte.md) | Pipelines, Integrationstests, GHCR-Versionierung & P4-Übergabe |
 | **CD & Betrieb (P4)** | [P4-Betriebsdoku](./docs/p4-cd-betrieb.md) | AWS-Deployment, Rollout, Smoke-Test, Rollback und Betriebsrisiken |
+| **Support & Tickets (Z2)** | 🛟 [Z2: Support-Ticketsystem](./docs/z2-ticketsystem.md) · [Support-Anfrage erfassen](https://github.com/m324-ap23a-team4/team/issues/new?template=support-ticket.yml) | Evaluation, 1st/2nd-Level-Prozess, End-to-End-Fix (Ticket #47) und Kennzahlen für Z1 |
 
 ---
 

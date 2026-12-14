@@ -56,7 +56,7 @@ Die Plattform besteht aus zwei eigenständigen Microservices nach dem **Database
 | --- | --- |
 | `name` | Pflichtfeld, String mit mindestens zwei Zeichen nach Entfernen äusserer Leerzeichen |
 | `plz` | Pflichtfeld, String aus vier Ziffern, eindeutig in MS1 |
-| `gruendungsdatum` | Pflichtfeld, gültiges Kalenderdatum im Format `YYYY-MM-DD` |
+| `gruendungsdatum` | Pflichtfeld, gültiges Kalenderdatum im Format `YYYY-MM-DD`, nicht in der Zukunft (spätestens heute, UTC; seit [Support-Ticket #47](https://github.com/m324-ap23a-team4/team/issues/47)) |
 | `einwohner` | Pflichtfeld, Ganzzahl ab 0. |
 
 **Request**
@@ -181,7 +181,7 @@ Jeder Testfall erhält einen TSDoc-Kommentar (`/** … */`), der den geprüften 
 
 | Story | Happy Path und Grenzfälle | Fehlerfälle | Tests |
 | --- | --- | --- | --- |
-| US1 · POST Ortschaft | `201` mit UUID und gespeicherten Werten. Null Einwohner und ein gültiger Schalttag werden akzeptiert. | Negative Einwohnerzahl, doppelte PLZ, fehlender Name und ungültiger Kalendertag ergeben `400`. Datum und Nullwert werden im selben Testfall geprüft. | [5 in MS1-PR #1](https://github.com/m324-ap23a-team4/ms1/pull/1/files) |
+| US1 · POST Ortschaft | `201` mit UUID und gespeicherten Werten. Null Einwohner und ein gültiger Schalttag werden akzeptiert. | Negative Einwohnerzahl, doppelte PLZ, fehlender Name, ungültiger Kalendertag und ein Gründungsdatum in der Zukunft ergeben `400`. Datum und Nullwert werden im selben Testfall geprüft. | [5 in MS1-PR #1](https://github.com/m324-ap23a-team4/ms1/pull/1/files) |
 | US2 · GET Ortschaften | Gefüllte und leere Liste, vorhandene ID sowie erneuter Abruf einer per POST angelegten Ortschaft ergeben `200`. | Unbekannte ID ergibt `404`. Lesefehler ergibt `500`. | [6 in MS1-PR #2](https://github.com/m324-ap23a-team4/ms1/pull/2/files) |
 | US3 · POST Immobilie | MS1 antwortet mit `200`, MS2 speichert und antwortet mit `201`. | MS1 liefert `404` oder einen Serverfehler, Zimmerzahl ist negativ oder Preis ist `0`. MS2 liefert `400` und speichert nichts. | [4 in MS2-PR #1](https://github.com/m324-ap23a-team4/ms2/pull/1/files) |
 
