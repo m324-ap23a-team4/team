@@ -1,0 +1,65 @@
+# Z2 (team#23): 1st/2nd-Level-Support ohne Medienbruch.
+# - Neue Support-Anfrage  -> Eingangsbestätigung durch den 1st Level
+# - Label "level:2nd"     -> Eskalation: "level:1st" entfernen, Anleitung für Fix-Branch und Commit-Verknüpfung
+# - Ticket geschlossen    -> Durchlaufzeiten als Kommentar (Kennzahlen für Z1)
+name: Support-Triage
+
+on:
+  issues:
+    types: [opened, labeled, closed]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    if: contains(github.event.issue.labels.*.name, 'support')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { action, issue, label } = context.payload;
+            const nr = issue.number;
+            const ref = { owner: context.repo.owner, repo: context.repo.repo, issue_number: nr };
+            const comment = (body) => github.rest.issues.createComment({ ...ref, body });
+
+            if (action === 'opened') {
+              const hoch = (issue.body || '').includes('Hoch – ich bin blockiert');
+              await github.rest.issues.addLabels({ ...ref, labels: [hoch ? 'prio:hoch' : 'prio:normal'] });
+              await comment([
+                '**1st-Level-Support:** Danke für Ihre Meldung, das Ticket ist erfasst.',
+                `Priorität: ${hoch ? '`prio:hoch`' : '`prio:normal`'}. Wir prüfen und melden uns hier im Ticket.`,
+              ].join('\n'));
+            }
+
+            if (action === 'labeled' && label.name === 'level:2nd') {
+              try { await github.rest.issues.removeLabel({ ...ref, name: 'level:1st' }); } catch (e) { /* schon entfernt */ }
+              const slug = issue.title.replace(/^\[Support\]\s*/i, '').toLowerCase()
+                .replace(/[äöü]/g, (c) => ({ 'ä': 'ae', 'ö': 'oe', 'ü': 'ue' })[c])
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
+              await comment([
+                '**Eskaliert an 2nd Level (Dev/Ops).** Das Ticket bleibt dasselbe – keine Neuerfassung.',
+                '',
+                'Vorgehen (Trunk-based, siehe P1):',
+                `1. Kurzlebigen Branch im betroffenen Service-Repo anlegen: \`fix/ticket-${nr}-${slug}\``,
+                `2. Jeden Commit verknüpfen: \`Refs ${context.repo.owner}/${context.repo.repo}#${nr}\``,
+                `3. PR mit \`Fixes ${context.repo.owner}/${context.repo.repo}#${nr}\` in der Beschreibung → Review (1 Approval) → grüne CI → Merge`,
+                '4. Deploy über `infra` (Staging → Freigabe → Production), danach schliesst sich das Ticket über den PR.',
+              ].join('\n'));
+            }
+
+            if (action === 'closed') {
+              const events = await github.paginate(github.rest.issues.listEvents, ref);
+              const esk = events.find((e) => e.event === 'labeled' && e.label && e.label.name === 'level:2nd');
+              const h = (a, b) => ((new Date(b) - new Date(a)) / 36e5).toFixed(1);
+              await comment([
+                '**Ticket abgeschlossen – Kennzahlen (Z1):**',
+                '',
+                '| Kennzahl | Wert |',
+                '| --- | --- |',
+                `| Erfasst | ${issue.created_at} |`,
+                `| Zeit bis Eskalation 2nd Level | ${esk ? h(issue.created_at, esk.created_at) + ' h' : 'nicht eskaliert'} |`,
+                `| Durchlaufzeit bis Lösung | ${h(issue.created_at, issue.closed_at)} h |`,
+              ].join('\n'));
+            }

@@ -1,0 +1,60 @@
+name: "🛟 Support-Anfrage (Kunde)"
+description: Fehler oder Problem mit der Immobilienplattform melden. Der 1st-Level-Support meldet sich innert eines Arbeitstags.
+title: "[Support] "
+labels: ["support", "level:1st"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für Ihre Meldung! Bitte beschreiben Sie das Problem so genau wie möglich.
+        **Keine Passwörter, Tokens oder persönlichen Daten eintragen.**
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Betroffener Bereich
+      options:
+        - Ortschaften (MS1)
+        - Immobilien (MS2)
+        - Weiss nicht
+    validations:
+      required: true
+  - type: dropdown
+    id: umgebung
+    attributes:
+      label: Umgebung
+      options:
+        - Production
+        - Staging
+        - Weiss nicht
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was ist passiert?
+      placeholder: z. B. «Ich konnte eine Ortschaft mit Gründungsdatum 2999 erfassen.»
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      description: Request, Eingabewerte oder Klickpfad
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was haben Sie erwartet?
+    validations:
+      required: true
+  - type: dropdown
+    id: dringlichkeit
+    attributes:
+      label: Dringlichkeit
+      options:
+        - Normal – ich kann weiterarbeiten
+        - Hoch – ich bin blockiert
+    validations:
+      required: true
