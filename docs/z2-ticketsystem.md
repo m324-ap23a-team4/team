@@ -69,7 +69,7 @@ Reales Beispiel am 14.12.2026: MS1 akzeptierte ein Gründungsdatum in der Zukunf
 | 11 | 09:52 | **Artefakt:** CI auf `main` publiziert `ghcr.io/m324-ap23a-team4/ms1:sha-fe5a5cb` (Digest `sha256:f9080a965aa6…dc5a2c1`) | GitHub Actions | [Run 49258576780](https://github.com/m324-ap23a-team4/ms1/actions/runs/49258576780) |
 | 12 | 10:13:15 | **Deploy Staging:** `infra` → «Deploy to AWS» mit `ms1_image_tag=sha-fe5a5cb`, `ms2_image_tag=sha-ab31e92` → Smoke-Test grün | Ops (Loris) | [Run 49262478954](https://github.com/m324-ap23a-team4/infra/actions/runs/49262478954) · [Staging-Job](https://github.com/m324-ap23a-team4/infra/actions/runs/49262478954/job/151559713890) |
 | 13 | 10:14:48 | **Freigabe + Deploy Production** (Environment `production`, Required reviewers) → Smoke-Test grün | Ops (Loris) | [Production-Job](https://github.com/m324-ap23a-team4/infra/actions/runs/49262478954/job/151560066218) |
-| 14 | 10:2x | **Fix live geprüft:** `/health` auf Staging und Production meldet `version: "sha-fe5a5cb"`; `POST /ortschaften` mit `2999-01-01` auf Production → **400** (vorher 201) | 2nd Level | siehe unten |
+| 14 | 10:24 | **Fix live geprüft:** `/health` auf Staging und Production meldet `version: "sha-fe5a5cb"`; `POST /ortschaften` mit `2999-01-01` auf Production → **400** (vorher 201) | 2nd Level | siehe unten |
 
 **Prüfung auf Production nach dem Deploy (14.12.2026):**
 
