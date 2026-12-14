@@ -28,3 +28,4 @@ Dieser Ordner enthält alle verbindlichen Arbeits- und Prozessdokumente von Team
    *Reflexion:* Veraltet – Da kein Phasenwechsel mehr stattfindet, werden Retrospektiven kontinuierlich wöchentlich in den Meeting-Protokollen ([meeting-vorlage.md](./meeting-vorlage.md)) geführt.
 12. **[p4-cd-betrieb.md](./p4-cd-betrieb.md)** – AWS-Deployment, Umgebungen, Secrets, Rollout, Smoke-Test, Rollback und Betriebsrisiken.
 13. **[p4-aws-varianten.md](./p4-aws-varianten.md)** – Praktischer Test auf AWS-Account #2: ECS Fargate + ALB + RDS, gemessene Rollouts (Recreate, Rolling, Blue/Green, Canary), Skalierung und Ausfalltests (team#34).
+14. **[z1-kennzahlenreport.md](./z1-kennzahlenreport.md)** – DevOps-Kennzahlen aus P3 und P4, Datenbasis und Verbesserungsmassnahmen.
