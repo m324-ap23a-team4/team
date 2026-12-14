@@ -49,17 +49,21 @@ jobs:
               ].join('\n'));
             }
 
-            if (action === 'closed') {
+            // Kennzahlen nur für gelöste Tickets, nicht bei «Close as not planned»
+            if (action === 'closed' && issue.state_reason === 'completed') {
               const events = await github.paginate(github.rest.issues.listEvents, ref);
               const esk = events.find((e) => e.event === 'labeled' && e.label && e.label.name === 'level:2nd');
-              const h = (a, b) => ((new Date(b) - new Date(a)) / 36e5).toFixed(1);
+              const h = (a, b) => {
+                const min = (new Date(b) - new Date(a)) / 6e4;
+                return min < 1 ? `${Math.round(min * 60)} s` : min < 60 ? `${Math.round(min)} min` : `${(min / 60).toFixed(1)} h`;
+              };
               await comment([
                 '**Ticket abgeschlossen – Kennzahlen (Z1):**',
                 '',
                 '| Kennzahl | Wert |',
                 '| --- | --- |',
                 `| Erfasst | ${issue.created_at} |`,
-                `| Zeit bis Eskalation 2nd Level | ${esk ? h(issue.created_at, esk.created_at) + ' h' : 'nicht eskaliert'} |`,
-                `| Durchlaufzeit bis Lösung | ${h(issue.created_at, issue.closed_at)} h |`,
+                `| Zeit bis Eskalation 2nd Level | ${esk ? h(issue.created_at, esk.created_at) : 'nicht eskaliert'} |`,
+                `| Durchlaufzeit bis Lösung | ${h(issue.created_at, issue.closed_at)} |`,
               ].join('\n'));
             }
