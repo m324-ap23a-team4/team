@@ -30,3 +30,4 @@ Dieser Ordner enthält alle verbindlichen Arbeits- und Prozessdokumente von Team
 13. **[p4-aws-varianten.md](./p4-aws-varianten.md)** – Praktischer Test auf AWS-Account #2: ECS Fargate + ALB + RDS, gemessene Rollouts (Recreate, Rolling, Blue/Green, Canary), Skalierung und Ausfalltests (team#34).
 14. **[meetings/2026-12-14.md](./meetings/2026-12-14.md)**  
    *Protokoll:* Schultag 14.12.2026 (P4-Abschluss, Mini-Retro, Fokus auf Zusatzaufträge Z1–Z3, Aufgabenverteilung).
+15. **[z3-monitoring.md](./z3-monitoring.md)** – Continuous Monitoring mit Prometheus & Grafana (`infra/docker-compose.monitoring.yml`, Scrape-Targets, Dashboard-Metriken & Live-Nachweis auf AWS Staging, `team#25`).
