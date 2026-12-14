@@ -30,3 +30,4 @@ Dieser Ordner enthält alle verbindlichen Arbeits- und Prozessdokumente von Team
 13. **[p4-aws-varianten.md](./p4-aws-varianten.md)** – Praktischer Test auf AWS-Account #2: ECS Fargate + ALB + RDS, gemessene Rollouts (Recreate, Rolling, Blue/Green, Canary), Skalierung und Ausfalltests (team#34).
 14. **[meetings/2026-12-14.md](./meetings/2026-12-14.md)**  
    *Protokoll:* Schultag 14.12.2026 (P4-Abschluss, Mini-Retro, Fokus auf Zusatzaufträge Z1–Z3, Aufgabenverteilung).
+15. **[z2-ticketsystem.md](./z2-ticketsystem.md)** – Z2: Support-Ticketsystem (GitHub Issue Form + Triage-Workflow), Evaluation, 1st/2nd-Level-Eskalation, End-to-End-Fix von Ticket #47 und Kennzahlen für Z1 (team#23).
