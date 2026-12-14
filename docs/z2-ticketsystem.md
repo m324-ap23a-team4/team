@@ -67,7 +67,19 @@ Reales Beispiel am 14.12.2026: MS1 akzeptierte ein Gründungsdatum in der Zukunf
 | 9 | 09:51:01 | **Merge auf `main`** → Ticket #47 schliesst sich automatisch, kurzlebiger Branch gelöscht | 2nd Level | Merge-Commit [`fe5a5cb`](https://github.com/m324-ap23a-team4/ms1/commit/fe5a5cb) |
 | 10 | 09:51:07 | **Kennzahlen-Kommentar** im geschlossenen Ticket | Bot | Kommentar im Ticket |
 | 11 | 09:52 | **Artefakt:** CI auf `main` publiziert `ghcr.io/m324-ap23a-team4/ms1:sha-fe5a5cb` (Digest `sha256:f9080a965aa6…dc5a2c1`) | GitHub Actions | [Run 49258576780](https://github.com/m324-ap23a-team4/ms1/actions/runs/49258576780) |
-| 12 | – | **Deploy:** `infra` → «Deploy to AWS» mit `ms1_image_tag=sha-fe5a5cb` → Staging + Smoke-Test → Freigabe (Required reviewers) → Production | Ops | **ausstehend** – Run-Link wird nach dem Deploy ergänzt |
+| 12 | 10:13:15 | **Deploy Staging:** `infra` → «Deploy to AWS» mit `ms1_image_tag=sha-fe5a5cb`, `ms2_image_tag=sha-ab31e92` → Smoke-Test grün | Ops (Loris) | [Run 49262478954](https://github.com/m324-ap23a-team4/infra/actions/runs/49262478954) · [Staging-Job](https://github.com/m324-ap23a-team4/infra/actions/runs/49262478954/job/151559713890) |
+| 13 | 10:14:48 | **Freigabe + Deploy Production** (Environment `production`, Required reviewers) → Smoke-Test grün | Ops (Loris) | [Production-Job](https://github.com/m324-ap23a-team4/infra/actions/runs/49262478954/job/151560066218) |
+| 14 | 10:2x | **Fix live geprüft:** `/health` auf Staging und Production meldet `version: "sha-fe5a5cb"`; `POST /ortschaften` mit `2999-01-01` auf Production → **400** (vorher 201) | 2nd Level | siehe unten |
+
+**Prüfung auf Production nach dem Deploy (14.12.2026):**
+
+```text
+GET  http://3.218.165.71:3001/health   → {"status":"ok","service":"ms1","version":"sha-fe5a5cb",…}
+GET  http://3.220.86.109:3001/health   → {"status":"ok","service":"ms1","version":"sha-fe5a5cb",…}
+POST http://3.218.165.71:3001/ortschaften  {"gruendungsdatum":"2999-01-01",…}  → HTTP 400 (nichts gespeichert)
+```
+
+**Gesamtdauer Kundenmeldung → Fix auf Production: 47 Minuten** (09:27:31 → 10:14:48 UTC).
 
 **Fix im Code** ([ms1#12](https://github.com/m324-ap23a-team4/ms1/pull/12)): Nach der Formatprüfung lehnt `POST /ortschaften` ein Datum nach dem heutigen Tag (UTC) mit `400` und `field: "gruendungsdatum"` ab; das heutige Datum bleibt erlaubt. Die [API-Spezifikation](./api-spezifikation.md) ist entsprechend ergänzt.
 
@@ -87,6 +99,8 @@ Ausgabe am 14.12.2026:
 | [#47](https://github.com/m324-ap23a-team4/team/issues/47) | prio:normal | closed | 26 s | 24 min |
 
 **Total:** 1 Support-Ticket, davon 1 an 2nd Level eskaliert und 1 gelöst.
+
+Zusätzlich manuell aus dem Deploy-Run: **Zeit bis Fix auf Production 47 min** (Ticket erfasst → Production-Job abgeschlossen). Die «Durchlaufzeit bis Lösung» im Skript endet beim Schliessen des Tickets (= Merge), nicht beim Deploy.
 
 | Kennzahl für Z1 | Quelle | Nutzen |
 | --- | --- | --- |
